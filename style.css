@@ -1,0 +1,99 @@
+@font-face{font-family:Inter;src:url('Inter_400Regular.ttf')}@font-face{font-family:Inter;src:url('Inter_700Bold.ttf');font-weight:700}*{box-sizing:border-box}body{margin:0;background:#f4f3f0;color:#232323;font:14px Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}a:focus-visible,summary:focus-visible{outline:3px solid #ae8d60;outline-offset:4px}header{height:82px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;border-bottom:1px solid #d3d0c9}.brand{font-weight:700}nav{display:flex;gap:23px}.mobile-menu{display:none}.identity{text-align:center;padding:50px 0 40px}.identity img{width:70%;max-width:700px;height:130px;object-fit:contain;mix-blend-mode:multiply}.identity h1{font-weight:400;font-size:17px;margin:25px 0 10px}.identity p{color:#77736d;font-size:13px;margin:0}.card{display:block}.cover{background:#eee;height:clamp(310px,62.5vw,900px);position:relative;overflow:hidden}.cover .photo{position:absolute;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.22,.61,.36,1)}.mono .photo{object-position:center 54%}.poly .photo{object-position:center 34%}.mark{position:absolute;inset:1.25%;width:97.5%;height:97.5%;object-fit:contain;mix-blend-mode:difference;pointer-events:none}.cover{isolation:isolate}.card:hover .photo{transform:scale(1.02)}.cap{height:54px;padding:0 4%;display:flex;justify-content:space-between;align-items:center}.cap span:first-child{color:#77736d}footer{margin:0 4%;padding:26px 0;display:flex;justify-content:space-between;border-top:1px solid #d3d0c9}.series{max-width:1100px;margin:auto;padding:36px 5%}.series .signature{width:min(66%,350px);height:150px;object-fit:contain;mix-blend-mode:multiply;display:block;margin:10px auto 26px}.series figure{margin:0 0 28px}.series figure img{width:100%;height:auto;display:block}.series figcaption{font-size:12px;color:#77736d;margin-top:8px}.bottom{display:flex;justify-content:space-between;padding:20px 0}.reveal{opacity:1;transform:none}.js .reveal.pending{opacity:0;transform:translateY(24px)}.js .reveal{transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.22,.61,.36,1)}@media(max-width:600px){header{height:53px;padding:0 21px}nav{display:none}.mobile-menu{display:block;position:relative}.mobile-menu summary{list-style:none;cursor:pointer}.links{display:grid;gap:15px;position:absolute;right:0;padding:16px;background:#f4f3f0;z-index:5;min-width:110px;box-shadow:0 4px 15px #0002}.identity{padding:23px 0 25px}.identity img{height:78px}.identity h1{font-size:12px;margin:15px 0 7px}.identity p{font-size:10px}.cover{height:315px}.mono .photo{object-position:center 68%}.poly .photo{object-position:center 42%}.mark{width:97.5%;height:97.5%;inset:1.25%}.cap{height:32px;padding:0 20px;font-size:10px}footer{font-size:11px;padding:21px 0}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.js .reveal.pending{opacity:1;transform:none}}
+/* V8: a single, balanced two-window composition */
+body.home{min-height:100svh;display:flex;flex-direction:column}header{height:70px;padding:0 5%;flex-shrink:0}header nav{gap:24px;font-size:15px}body.home .identity{padding:26px 0 22px}body.home .identity img{height:122px;max-width:625px}body.home .identity h1{display:none}body.home .identity p{margin:12px 0 0;font-size:14px}.portals{width:min(100% - 10%,1182px,calc((100svh - 300px)*2 + 22px));min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:0 auto 18px}.portals .cover{height:auto;aspect-ratio:1;position:relative}.portals .photo{object-position:center}.portals .cap{height:40px;padding:0;font-size:13px}.portals .mark{inset:1.5%;width:97%;height:97%}body.home footer{margin:auto 5% 0;padding:18px 0}.info{max-width:680px;margin:64px auto;padding:0 6%;min-height:50vh}.info h1{font-size:clamp(32px,7vw,64px);font-weight:400;letter-spacing:-.06em}.info p{font-size:16px;line-height:1.75;color:#77736d}.info .kicker{font-size:12px;letter-spacing:.12em}.info a{border-bottom:1px solid #77736d;padding-bottom:3px}@media(max-width:600px){header{height:56px;padding:0 5%}header nav{display:flex;gap:12px;font-size:11px}.mobile-menu{display:none}.brand{font-size:12px}body.home .identity{padding:40px 0 36px}body.home .identity img{height:85px;width:74%}body.home .identity p{font-size:10px;margin:22px 0 0}.portals{width:90%;gap:10px;margin:0 auto 24px}.portals .cap{height:34px;font-size:9px}body.home footer{font-size:10px}}
+@font-face{font-family:Cormorant;src:url('CormorantGaramond_400Regular.ttf')}body.motion-home{min-height:100svh;display:flex;flex-direction:column}.motion-home header{height:8.7vh;min-height:58px;padding:0 4%;border-bottom:1px solid #d3d0c9}.motion-home .identity{padding:clamp(30px,3.2vh,44px) 0 clamp(25px,3.4vh,46px)}.motion-home .identity img{width:44%;max-width:640px;height:clamp(88px,11vh,110px)}.motion-home .identity p{margin:clamp(16px,2.3vh,26px) 0 0;font:20px Cormorant,Georgia,serif;color:#232323}.diptych{width:92%;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.motion-card{display:block;min-width:0}.motion-cover{aspect-ratio:726/518;overflow:hidden;position:relative;isolation:isolate;background:#ddd}.track{position:absolute;inset:0;display:flex;width:200%;height:100%;transform:translateX(0);will-change:transform}.slide{width:50%;height:100%;flex:0 0 50%;object-fit:cover;object-position:center}.motion-mark{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;mix-blend-mode:difference;pointer-events:none}.motion-card .cap{padding:0;font:16px Cormorant,Georgia,serif;height:50px}.motion-card .cap span:last-child{font:18px Inter,Arial,sans-serif}.motion-home footer{margin:auto 4% 0;padding:20px 0;align-items:center;gap:12px;font-size:12px;color:#77736d}.motion-home #motion-toggle{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.motion-home #motion-toggle:focus-visible{outline:2px solid #777}.motion-home #motion-toggle[aria-pressed="true"]{color:#232323}.series figure img{max-height:80vh;object-fit:contain}@media(max-width:700px){.motion-home header{height:56px}.motion-home nav{gap:12px;font-size:11px}.motion-home .identity{padding:30px 0 28px}.motion-home .identity img{width:76%;height:74px}.motion-home .identity p{font-size:17px;margin-top:16px}.diptych{grid-template-columns:1fr;gap:14px;width:90%}.motion-card .cap{height:34px;font-size:14px}.motion-home footer{font-size:10px;padding:18px 0}.motion-mark{inset:6%;width:88%;height:88%}}
+/* V12: 20s linear crossfade; no horizontal displacement. */
+.motion-cover .track{display:block;position:absolute;inset:0;width:100%;height:100%;transform:none!important;will-change:auto;transition:none!important}
+.motion-cover .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;will-change:opacity}
+.motion-cover .slide.next{opacity:0}
+.motion-cover .motion-mark{z-index:2;mix-blend-mode:difference}
+body,body *,button{font-family:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif!important;font-weight:700!important}
+.motion-home .identity p{font-size:16px;letter-spacing:-.025em}
+.motion-card .cap,.motion-card .cap span:last-child{font-size:14px;letter-spacing:-.02em}
+.motion-home footer{font-size:12px}
+@media(max-width:700px){.motion-home .identity p{font-size:13px}.motion-card .cap{font-size:12px}.motion-home footer{font-size:10px}}
+
+/* V13: exact card glyph strip, white signature panel, hover and responsive touch treatment. */
+.brandlockup{display:flex;align-items:center;gap:13px;flex-shrink:0;font-size:32px;line-height:1;letter-spacing:-.055em}
+.brandlockup .card-symbols{width:auto;height:13px;display:block;object-fit:contain}
+.motion-home .identity{padding:4px 0 30px}
+.signature-panel{background:#fff;width:min(52.3%,836px);height:clamp(125px,15.7vh,157px);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.motion-home .identity .signature-panel img{width:78%;max-width:640px;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.motion-cover{background:#f4f3f0}
+.motion-cover .track{transform-origin:center;transition:opacity .8s cubic-bezier(.25,.1,.25,1),scale .8s cubic-bezier(.25,.1,.25,1)!important;scale:1;opacity:1}
+.motion-cover .motion-mark,.motion-cover .hover-mark{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;pointer-events:none;transform-origin:center;transition:opacity .65s ease,transform .8s cubic-bezier(.25,.1,.25,1)}
+.motion-cover .motion-mark{z-index:2;opacity:1;mix-blend-mode:difference}
+.motion-cover .hover-mark{z-index:3;opacity:0;mix-blend-mode:normal}
+@media(hover:hover) and (pointer:fine){
+ .motion-card:hover .track{scale:.91;opacity:.43}
+ .motion-card:hover .motion-mark{opacity:0;transform:scale(1.08)}
+ .motion-card:hover .hover-mark{opacity:1;transform:scale(1.08)}
+}
+.motion-card:focus-visible .track,.motion-card:active .track{scale:.91;opacity:.43}
+.motion-card:focus-visible .motion-mark,.motion-card:active .motion-mark{opacity:0;transform:scale(1.08)}
+.motion-card:focus-visible .hover-mark,.motion-card:active .hover-mark{opacity:1;transform:scale(1.08)}
+@media(max-width:950px){
+ .motion-home header,header{padding:0 5%;min-height:65px}
+ .brandlockup{font-size:26px;gap:9px}
+ .brandlockup .card-symbols{height:10px}
+ header nav{gap:14px;font-size:12px}
+}
+@media(max-width:700px){
+ .motion-home header,header{height:auto;min-height:0;flex-wrap:wrap;flex-direction:column;align-items:flex-start;gap:13px;padding:16px 5% 14px}
+ .brandlockup{font-size:26px;gap:10px}
+ .brandlockup .card-symbols{height:10px}
+ header nav,.motion-home nav{display:flex;justify-content:space-between;width:100%;gap:10px;font-size:13px}
+ .motion-home .identity{padding:6px 0 20px}
+ .signature-panel{width:90%;height:104px}
+ .motion-home .identity .signature-panel img{width:82%;height:100%}
+ .diptych{width:90%;grid-template-columns:1fr;gap:14px}
+ .motion-card .cap{height:35px}
+}
+@media(prefers-reduced-motion:reduce){.motion-cover .track,.motion-cover .motion-mark,.motion-cover .hover-mark{transition:none!important}}
+@media(max-width:360px){.brandlockup{font-size:23px;gap:8px}.brandlockup .card-symbols{height:8px}.motion-home footer{font-size:9px;gap:7px}}
+
+/* V14: scaled from the annotated 1600x1000 composition: x 562–1214, y 147–200. */
+.motion-home .identity{position:relative;isolation:isolate;padding:4px 0 30px}
+.motion-home .identity::before{content:"";position:absolute;left:35.125%;width:40.75%;top:clamp(41px,5.9vh,59px);height:clamp(38px,5.3vh,53px);background:#fff;z-index:0;pointer-events:none}
+.motion-home .signature-panel{background:transparent;position:relative;z-index:1}
+.motion-home .signature-panel img{mix-blend-mode:normal!important}
+@media(max-width:700px){
+ .motion-home .identity{padding:6px 0 20px}
+ .motion-home .identity::before{left:28%;width:62%;top:44px;height:31px}
+}
+/* Actual second-order spring, not a restartable CSS easing. The velocity is preserved on reversal. */
+.motion-cover .track{scale:var(--photo-scale,1)!important;opacity:var(--photo-opacity,1)!important;transition:none!important}
+.motion-cover .motion-mark,.motion-cover .hover-mark{transform:scale(var(--mark-scale,1))!important;transition:none!important}
+.motion-cover .motion-mark{opacity:var(--difference-alpha,1)!important}
+.motion-cover .hover-mark{opacity:var(--black-alpha,0)!important}
+
+/* V15: latest marked white frame, centered around entire original signature. */
+.motion-home .identity::before{left:28.5%;width:43%;top:clamp(23px,3.1vh,31px);height:clamp(80px,10.4vh,104px)}
+@media(max-width:700px){.motion-home .identity::before{left:7.5%;width:85%;top:15px;height:85px}}
+/* Visible CSS safety net only if JS could not load, so hovering can never appear dead. */
+@media(hover:hover) and (pointer:fine){
+ .motion-card:not(.spring-ready):hover{--photo-scale:.88;--photo-opacity:.43;--difference-alpha:0;--black-alpha:1;--mark-scale:1.11}
+ .motion-card:not(.spring-ready) .track,.motion-card:not(.spring-ready) .motion-mark,.motion-card:not(.spring-ready) .hover-mark{transition:opacity .6s ease,scale .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)!important}
+}
+
+/* V16: no white signature strip. Keep Tailin signature on unified paper background. */
+.motion-home .identity::before{display:none!important;content:none!important}
+.motion-home .signature-panel{background:transparent!important}
+@media(max-width:700px){.motion-home .identity{padding:12px 0 16px}
+ .signature-panel{height:100px}
+ .motion-home header{gap:13px}
+ .motion-home .diptych{width:92%;gap:12px}
+ .motion-card .cap{font-size:13px;height:31px}
+ .motion-home footer{font-size:10px}
+}
+body.mobile-preview{max-width:430px;margin:auto}
+body.mobile-preview header{height:auto;min-height:0;flex-wrap:wrap;flex-direction:column;align-items:flex-start;gap:13px;padding:16px 5% 14px}
+body.mobile-preview .brandlockup{font-size:26px;gap:10px}
+body.mobile-preview .brandlockup .card-symbols{height:10px}
+body.mobile-preview nav{display:flex;justify-content:space-between;width:100%;gap:10px;font-size:13px}
+body.mobile-preview .identity{padding:12px 0 16px}
+body.mobile-preview .signature-panel{width:90%;height:100px}
+body.mobile-preview .identity .signature-panel img{width:82%;height:100%}
+body.mobile-preview .diptych{width:92%;grid-template-columns:1fr;gap:12px}
+body.mobile-preview .motion-card .cap{font-size:13px;height:31px}
+body.mobile-preview footer{font-size:10px;padding:18px 0;gap:7px}

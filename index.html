@@ -1,0 +1,101 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>tailin pang / photography</title><link rel="stylesheet" href="style.css"></head><body class=motion-home><header><a href="index.html" class="brand brandlockup"><span>photography</span><img src="card-symbols.png" alt="" class="card-symbols"></a><nav><a href="index.html#work">work</a><a href="journal.html">journal</a><a href="about.html">about</a><a href="contact.html">contact</a></nav></header><section class="identity"><div class="signature-panel"><img src="signature-transparent.png" alt="Tailin Pang original signature"></div></section><main class="diptych" id="work"><a class="motion-card mono" href="mono.html" aria-label="View mono photography"><div class="motion-cover" data-series="mono"><div class="track"><img class="slide" src="p074.jpg" alt="" draggable="false"><img class="slide next" alt="" draggable="false"></div><img class="motion-mark" src="mono-v10-difference.png" alt="mono"><img class="hover-mark" src="mono-hover-black.png" alt="" aria-hidden="true"></div><div class="cap"><span>01 / monochrome</span><span>↗</span></div></a><a class="motion-card poly" href="poly.html" aria-label="View poly photography"><div class="motion-cover" data-series="poly"><div class="track"><img class="slide" src="p008.jpg" alt="" draggable="false"><img class="slide next" alt="" draggable="false"></div><img class="motion-mark" src="poly-v10-difference.png" alt="poly"><img class="hover-mark" src="poly-hover-black.png" alt="" aria-hidden="true"></div><div class="cap"><span>02 / polychrome</span><span>↗</span></div></a></main><footer><span>© tailin pang 2026</span><button id="motion-toggle" type="button" aria-pressed="false">pause motion</button><span>photography / portfolio</span></footer>
+
+
+<script>
+(()=>{
+"use strict";
+const FADE=7000,HOLD=1500,OFFSET=(HOLD+FADE)/2;
+const POOLS={"mono": [4, 5, 7, 10, 26, 27, 29, 33, 34, 35, 36, 38, 39, 44, 45, 47, 48, 49, 51, 52, 53, 54, 55, 56, 57, 61, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 74, 75, 78, 79, 80, 81, 82, 83, 84, 104, 106, 107, 108, 111, 113, 116, 124], "poly": [3, 8, 16, 22, 23, 40, 101, 102, 103, 105, 110, 112, 114, 115, 117, 118, 119, 120, 121, 122, 123, 125, 126, 127, 128, 129]};
+const POS={"1": [50, 50.0], "2": [50, 50.0], "3": [50, 63.96], "4": [89.3, 50], "5": [92.24, 50], "6": [81.67, 50], "7": [58.52, 50], "8": [62.75, 50], "10": [68.49, 50], "12": [54.62, 50], "15": [50.0, 50], "16": [54.18, 50], "19": [54.47, 50], "20": [51.49, 50], "22": [50, 22.08], "23": [50, 25.57], "26": [17.3, 50], "27": [40.66, 50], "28": [50.0, 50], "29": [75.44, 50], "30": [67.5, 50], "31": [50.0, 50], "32": [52.48, 50], "33": [50, 12.18], "34": [50, 0.0], "35": [50, 68.91], "36": [50, 0.0], "37": [50, 50.0], "38": [54.67, 50], "39": [82.7, 50], "40": [78.02, 50], "44": [50, 78.1], "45": [50, 36.04], "46": [55.29, 50], "47": [73.24, 50], "48": [73.35, 50], "49": [50.0, 50], "50": [44.07, 50], "51": [50.0, 50], "52": [62.99, 50], "53": [50.0, 50], "54": [0.0, 50], "55": [45.33, 50], "56": [7.96, 50], "57": [50.0, 50], "60": [87.37, 50], "61": [50, 100.0], "63": [50, 100.0], "64": [80.47, 50], "65": [100.0, 50], "66": [100.0, 50], "67": [50, 100.0], "68": [0.0, 50], "69": [50, 50.0], "70": [50, 0.0], "71": [50, 50.0], "72": [50, 50.0], "73": [50, 69.03], "74": [50, 12.18], "75": [50, 98.87], "76": [50, 50.0], "77": [50, 50.0], "78": [50, 50.0], "79": [100.0, 50], "80": [82.7, 50], "81": [17.3, 50], "82": [87.37, 50], "83": [50, 50.0], "84": [50, 31.09], "101": [0.0, 50], "102": [54.67, 50], "103": [50, 78.33], "104": [50, 50.0], "105": [50, 51.67], "106": [50, 21.67], "107": [50, 56.67], "108": [50, 46.67], "109": [50, 68.33], "110": [54.67, 50], "111": [50.0, 50], "112": [100.0, 50], "113": [50, 48.33], "114": [68.67, 50], "115": [26.66, 50], "116": [73.34, 50], "117": [50, 46.51], "118": [50, 43.02], "119": [50, 46.51], "120": [50, 63.96], "121": [50, 32.55], "122": [50, 46.51], "123": [50, 50.0], "124": [50, 53.49], "125": [100.0, 50], "126": [100.0, 50], "127": [0.0, 50], "128": [26.37, 50], "129": [50.0, 50]};
+const setups=[{name:"mono",initial:74,delay:HOLD},{name:"poly",initial:8,delay:HOLD+OFFSET}];
+const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+let paused=media.matches,last=null;
+const toggle=document.getElementById("motion-toggle"),controllers=[];
+function shuffle(items){const r=items.slice();for(let i=r.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r}
+function focal(img,n){const xy=POS[String(n)]||[50,50];img.style.objectPosition=xy.map(v=>v+"%").join(" ");}
+const path=n=>"p"+String(n).padStart(3,"0")+".jpg";
+function nextIndex(c){if(!c.queue.length)c.queue=shuffle(POOLS[c.name].filter(n=>n!==c.current));let n=c.queue.shift();return n===c.current?nextIndex(c):n;}
+function prep(c){c.ready=false;c.upcoming=nextIndex(c);c.b.src=path(c.upcoming);focal(c.b,c.upcoming);c.b.decode().then(()=>{c.ready=true},()=>{c.ready=true});}
+function layers(c){c.a.style.zIndex="0";c.a.style.opacity="1";c.b.style.zIndex="1";c.b.style.opacity="0";}
+function advance(c,dt){
+ if(c.phase==="hold"){
+  c.remaining=Math.max(0,c.remaining-dt);
+  if(c.remaining===0&&c.ready){c.phase="fade";c.elapsed=0}
+  return;
+ }
+ c.elapsed=Math.min(FADE,c.elapsed+dt);
+ c.b.style.opacity=String(c.elapsed/FADE);
+ if(c.elapsed>=FADE){const old=c.a;c.a=c.b;c.b=old;c.current=c.upcoming;layers(c);c.phase="hold";c.remaining=HOLD;c.elapsed=0;prep(c);}
+}
+for(const def of setups){
+ const el=document.querySelector('[data-series="'+def.name+'"]'),[a,b]=el.querySelectorAll(".slide");
+ const c={...def,a,b,current:def.initial,queue:shuffle(POOLS[def.name].filter(n=>n!==def.initial)),phase:"hold",remaining:def.delay,elapsed:0,ready:false};
+ controllers.push(c);layers(c);focal(c.a,c.current);prep(c);
+}
+function loop(t){if(last!==null&&!paused&&!document.hidden){const dt=Math.max(0,t-last);for(const c of controllers)advance(c,dt);}last=t;requestAnimationFrame(loop);}
+function update(){toggle.textContent=paused?"play motion":"pause motion";toggle.setAttribute("aria-pressed",String(paused))}
+toggle.addEventListener("click",()=>{paused=!paused;last=null;update()});
+document.addEventListener("visibilitychange",()=>{last=null});
+media.addEventListener("change",()=>{paused=media.matches;last=null;update()});
+update();requestAnimationFrame(loop);
+
+})();
+(()=>{
+ "use strict";
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+const motionButton=document.getElementById("motion-toggle");
+const reduceSpring=()=>reduced.matches&&motionButton.getAttribute("aria-pressed")!=="false";
+const initial={x:0,v:0,target:0};
+function springStep(s,dt){
+ const stiffness=210,damping=21;
+ // Substepping guarantees stable integration at any refresh rate.
+ const n=Math.max(1,Math.ceil(dt/(1/120))),h=dt/n;
+ for(let i=0;i<n;i++){s.v+=(stiffness*(s.target-s.x)-damping*s.v)*h;s.x+=s.v*h;}
+ if(Math.abs(s.target-s.x)<.001&&Math.abs(s.v)<.008){s.x=s.target;s.v=0;}
+ return s;
+}
+const cards=[...document.querySelectorAll(".motion-card")].map(el=>({...initial,el,hover:false,focus:false,pressed:false}));
+let raf=0,last=0;
+const clamp=x=>Math.min(1,Math.max(0,x));
+function apply(s){
+ const p=clamp(s.x),g=Math.max(-.08,Math.min(1.08,s.x));
+ const css=s.el.style;
+ css.setProperty("--photo-scale",(1-.12*g).toFixed(5));
+ css.setProperty("--photo-opacity",(1-.57*p).toFixed(5));
+ css.setProperty("--mark-scale",(1+.11*g).toFixed(5));
+ css.setProperty("--difference-alpha",(1-p).toFixed(5));
+ css.setProperty("--black-alpha",p.toFixed(5));
+}
+function frame(t){
+ const dt=last?Math.min(.05,(t-last)/1000):1/60;last=t;
+ let active=false;
+ for(const s of cards){
+  if(reduceSpring()){s.x=s.target;s.v=0;}else springStep(s,dt);
+  apply(s);if(s.v!==0||s.x!==s.target)active=true;
+ }
+ if(active)raf=requestAnimationFrame(frame);else{raf=0;last=0;}
+}
+function retarget(s){
+ s.target=(s.hover||s.focus||s.pressed)?1:0;
+ if(reduceSpring()){s.x=s.target;s.v=0;apply(s);return;}
+ if(!raf){last=0;raf=requestAnimationFrame(frame);}
+}
+for(const s of cards){
+ const e=s.el;
+ e.addEventListener("pointerenter",ev=>{if(ev.pointerType!=="touch"){s.hover=true;retarget(s);}});
+ e.addEventListener("pointerleave",()=>{s.hover=false;s.pressed=false;retarget(s);});
+ e.addEventListener("pointerdown",()=>{s.pressed=true;retarget(s);});
+ for(const evt of ["pointerup","pointercancel","lostpointercapture"])e.addEventListener(evt,()=>{s.pressed=false;retarget(s);});
+ e.addEventListener("focus",()=>{s.focus=e.matches(":focus-visible");retarget(s);});
+ e.addEventListener("blur",()=>{s.focus=false;retarget(s);});
+ apply(s);
+ e.classList.add("spring-ready");
+}
+reduced.addEventListener("change",()=>cards.forEach(retarget));
+motionButton.addEventListener("click",()=>cards.forEach(retarget));
+
+})();
+</script>
+
+
+</body></html>
