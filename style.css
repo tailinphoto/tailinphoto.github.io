@@ -97,3 +97,7 @@ body.mobile-preview .identity .signature-panel img{width:82%;height:100%}
 body.mobile-preview .diptych{width:92%;grid-template-columns:1fr;gap:12px}
 body.mobile-preview .motion-card .cap{font-size:13px;height:31px}
 body.mobile-preview footer{font-size:10px;padding:18px 0;gap:7px}
+
+/* Preserve native vertical scrolling; suppress long-press image/link callout. */
+.motion-card{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.motion-card img{-webkit-user-drag:none}
