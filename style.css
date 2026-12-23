@@ -101,3 +101,39 @@ body.mobile-preview footer{font-size:10px;padding:18px 0;gap:7px}
 /* Preserve native vertical scrolling; suppress long-press image/link callout. */
 .motion-card{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .motion-card img{-webkit-user-drag:none}
+
+/* Chapter introductions: Swiss editorial composition with unoccluded type and photography. */
+.chapter-series{max-width:none;padding:0 4% 40px}
+.chapter-intro{max-width:1480px;margin:auto;min-height:calc(100svh - 82px);display:flex;flex-direction:column;justify-content:center;padding:22px 0 28px;color:#171716}
+.chapter-meta{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:11px;letter-spacing:.03em;padding-bottom:21px}
+.chapter-stage{display:grid;grid-template-columns:minmax(88px,1fr) clamp(66px,6.4vw,115px) minmax(260px,1.6fr) minmax(150px,.8fr);column-gap:clamp(12px,2.1vw,34px);align-items:stretch;min-height:420px;height:clamp(435px,64vh,650px)}
+.chapter-side{display:flex;flex-direction:column;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.025em;max-width:130px;padding:2px 0}
+.chapter-title{margin:0;align-self:center;justify-self:end;font:700 clamp(48px,9.1vh,90px)/.91 "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;letter-spacing:-.055em;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.chapter-photo{height:100%;min-width:0;overflow:hidden;background:#dfded9}
+.chapter-photo img{height:100%;width:100%;display:block;object-fit:cover;object-position:48% 56%}
+.poly-chapter .chapter-photo img{object-position:66% 53%}
+.chapter-notes{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:0 0 3px}
+.chapter-index{font:700 clamp(22px,2.3vw,39px)/1 Inter,Arial,sans-serif;letter-spacing:-.065em}
+.chapter-notes h2{font-size:clamp(12px,1.08vw,16px);line-height:1.25;margin:0 0 8px;font-weight:700}
+.chapter-notes p{font-size:clamp(11px,.94vw,14px);line-height:1.63;margin:0;max-width:230px}
+.chapter-mark{width:105px;max-width:80%;height:46px;object-fit:contain;object-position:left center;mix-blend-mode:multiply}
+.chapter-next{display:flex;align-items:center;justify-content:space-between;align-self:flex-end;width:min(220px,48%);padding:14px 0 6px;border-bottom:1px solid #aaa;font-weight:700;font-size:12px;margin-top:20px}
+.chapter-next span:last-child{font-size:19px}
+.chapter-collection{max-width:1100px;margin:32px auto 0;scroll-margin-top:20px}
+.collection-heading{display:flex;justify-content:space-between;padding:20px 0;margin-bottom:18px;border-top:1px solid #c9c6bf;font-size:11px;font-weight:700;letter-spacing:.02em}
+.chapter-series .bottom{max-width:1100px;margin:auto}
+@media (max-width:760px){
+ .chapter-series{padding:0 5% 26px}
+ .chapter-intro{min-height:calc(100svh - 53px);padding:18px 0 24px}
+ .chapter-meta{padding-bottom:16px;font-size:10px}
+ .chapter-stage{grid-template-columns:clamp(42px,13vw,80px) minmax(0,1fr);gap:13px;height:auto;min-height:0}
+ .chapter-side{display:none}
+ .chapter-title{grid-column:1;grid-row:1;font-size:clamp(38px,12vw,58px);line-height:.93;align-self:center;justify-self:center}
+ .chapter-photo{grid-column:2;grid-row:1;height:clamp(315px,50svh,500px);min-height:0}
+ .chapter-notes{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:63px 1fr;gap:12px;padding-top:6px;align-items:start}
+ .chapter-index{font-size:19px}.chapter-notes h2{font-size:13px}.chapter-notes p{font-size:12px;max-width:unset;line-height:1.55}
+ .chapter-mark{display:none}.chapter-next{width:56%;margin-top:12px}
+ .chapter-collection{margin-top:20px}.collection-heading{padding:14px 0;margin-bottom:12px}
+}
+@media (max-width:360px){.chapter-title{font-size:34px}.chapter-photo{height:310px}}
+@media (prefers-reduced-motion:no-preference){html:has(.chapter-intro){scroll-behavior:smooth}}
