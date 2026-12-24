@@ -137,3 +137,11 @@ body.mobile-preview footer{font-size:10px;padding:18px 0;gap:7px}
 }
 @media (max-width:360px){.chapter-title{font-size:34px}.chapter-photo{height:310px}}
 @media (prefers-reduced-motion:no-preference){html:has(.chapter-intro){scroll-behavior:smooth}}
+
+/* Consistent bottom navigation and geometric typography. */
+@font-face{font-family:LocalFuturaBold;src:local("Futura Bold"),local("Futura-Bold");font-weight:700;font-display:swap}
+@font-face{font-family:Jost;src:url("Jost_700Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+body,body *,button{font-family:LocalFuturaBold,Futura,Jost,Arial,sans-serif!important;font-weight:700!important}
+body{min-height:100svh;display:flex;flex-direction:column}body:not(.motion-home)>main{flex:1 0 auto;width:100%}
+body .site-bottom-nav,body.motion-home .site-bottom-nav,body.mobile-preview .site-bottom-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;width:auto;margin:0 4%;padding:20px 0 24px;border-top:1px solid #d3d0c9;font-size:15px;flex-shrink:0}
+@media(max-width:700px){body .site-bottom-nav,body.motion-home .site-bottom-nav,body.mobile-preview .site-bottom-nav{margin:0 5%;padding:16px 0 20px;font-size:13px;gap:10px}}
