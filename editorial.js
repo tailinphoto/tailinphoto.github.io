@@ -11,6 +11,7 @@ fr:['Salle de visionnage','Voir la photographie','Photographie précédente','Ph
 es:['Sala de visualización','Ver fotografía','Fotografía anterior','Fotografía siguiente','Cerrar','Fotografía actual'],
 de:['Betrachtungsraum','Fotografie ansehen','Vorheriges Foto','Nächstes Foto','Schließen','Aktuelles Foto'],
 it:['Sala di visione','Vedi fotografia','Fotografia precedente','Fotografia successiva','Chiudi','Fotografia attuale'],
+pt:['Sala de visualização','Ver fotografia','Fotografia anterior','Fotografia seguinte','Fechar','Fotografia atual'],
 ru:['Просмотр','Открыть фотографию','Предыдущая фотография','Следующая фотография','Закрыть','Текущая фотография']};
 const trans=()=>text[document.documentElement.dataset.locale]||text.en;
 const number=i=>String(i+1).padStart(2,'0')+' / '+String(figures.length).padStart(2,'0');

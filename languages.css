@@ -38,3 +38,8 @@ body.mobile-preview .language-options{top:37px;gap:5px}
 .language-switch.is-open .language-options{transition-delay:0s}
 .language-switch.is-open .language-option{opacity:1;transform:translateY(0) scale(1);transition-duration:.30s;transition-timing-function:ease-out,cubic-bezier(.2,.75,.25,1);transition-delay:calc(var(--stagger) * .11s)}
 @media(prefers-reduced-motion:reduce){.language-switch .language-option{transition:none!important}.language-options{transition:none}}
+
+/* Pure scale motion: opaque capsule edges at every stage, faster open. */
+.language-option{opacity:1!important;transform:scale(.005);transform-origin:center;transition-property:transform;transition-duration:.24s;transition-timing-function:cubic-bezier(.4,0,.85,.4);transition-delay:calc((7 - var(--stagger)) * .03s)}
+.language-switch.is-open .language-option{opacity:1!important;transform:scale(1);transition-property:transform;transition-duration:.24s;transition-timing-function:cubic-bezier(.2,.7,.25,1);transition-delay:calc(var(--stagger) * .07s)}
+@media(prefers-reduced-motion:reduce){.language-switch .language-option{transition:none!important}}
