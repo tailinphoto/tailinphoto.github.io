@@ -1,0 +1,26 @@
+/* A single authored signature, on the site's ivory paper. */
+body header .signature-brand{display:block;width:clamp(165px,22vw,295px);max-width:70%;flex:0 1 auto;line-height:0}
+body header .signature-brand img{display:block;width:100%;height:auto;mix-blend-mode:normal}
+body.motion-home header{position:relative;min-height:clamp(104px,15.5vh,150px);height:auto;justify-content:center;align-items:center;border-bottom:none;padding:25px 4% 22px}
+body.motion-home header .signature-brand{width:clamp(265px,43vw,540px);max-width:75%;margin:0 auto}
+body.motion-home header .language-switch{position:absolute;right:4%;top:22px}
+body.motion-home .diptych{width:92%;max-width:1500px;gap:clamp(14px,1.7vw,27px);margin:0 auto}
+body.motion-home .motion-card .cap{height:clamp(36px,5vh,50px);font-size:13px;letter-spacing:.01em}
+body.motion-home .motion-cover{background:#f4f3f0}
+body.motion-home footer{margin-top:auto;padding-top:16px;padding-bottom:14px}
+body:not(.motion-home) header{border-bottom:1px solid #d3d0c9}
+body footer>span:first-child{white-space:normal}
+@media(max-width:760px){
+ body.motion-home header,body.mobile-preview header{min-height:118px;height:auto;padding:50px 5% 19px;justify-content:center;align-items:center;border-bottom:none}
+ body.motion-home header .signature-brand,body.mobile-preview header .signature-brand{width:min(76%,320px);max-width:none;margin:0 auto}
+ body.motion-home header .language-switch,body.mobile-preview header .language-switch{position:absolute;right:5%;top:11px}
+ body header .signature-brand{width:clamp(150px,58vw,220px);max-width:70%}
+ body.motion-home .diptych,body.mobile-preview .diptych{width:90%;max-width:430px;gap:13px}
+ body.motion-home .motion-card .cap{font-size:12px;height:33px}
+ body.motion-home footer{padding:16px 0 12px}
+}
+body.mobile-preview header{min-height:118px;padding:50px 5% 19px;justify-content:center;align-items:center;border-bottom:none}
+body.mobile-preview header .signature-brand{width:min(76%,320px);max-width:none;margin:0 auto}
+body.mobile-preview header .language-switch{position:absolute;right:5%;top:11px}
+body.mobile-preview .diptych{width:90%;max-width:430px;gap:13px}
+body.mobile-preview .motion-card .cap{font-size:12px;height:33px}
