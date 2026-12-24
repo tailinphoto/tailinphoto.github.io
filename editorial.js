@@ -1,0 +1,34 @@
+(()=>{
+"use strict";
+const mark=document.querySelector('.signature-brand');if(mark){try{if(!sessionStorage.getItem('tailin-signature-seen')){mark.classList.add('ink-entry');sessionStorage.setItem('tailin-signature-seen','1')}}catch{mark.classList.add('ink-entry')}}
+const collection=document.querySelector('.chapter-collection');if(!collection)return;
+const figures=[...collection.querySelectorAll('figure')];if(!figures.length)return;
+const images=figures.map(f=>f.querySelector('img'));
+const text={
+en:['Viewing room','View photograph','Previous photograph','Next photograph','Close','Current photograph'],
+zh:['沉浸浏览','查看照片','上一张','下一张','关闭','当前照片'],
+fr:['Salle de visionnage','Voir la photographie','Photographie précédente','Photographie suivante','Fermer','Photographie actuelle'],
+es:['Sala de visualización','Ver fotografía','Fotografía anterior','Fotografía siguiente','Cerrar','Fotografía actual'],
+de:['Betrachtungsraum','Fotografie ansehen','Vorheriges Foto','Nächstes Foto','Schließen','Aktuelles Foto'],
+it:['Sala di visione','Vedi fotografia','Fotografia precedente','Fotografia successiva','Chiudi','Fotografia attuale'],
+ru:['Просмотр','Открыть фотографию','Предыдущая фотография','Следующая фотография','Закрыть','Текущая фотография']};
+const trans=()=>text[document.documentElement.dataset.locale]||text.en;
+const number=i=>String(i+1).padStart(2,'0')+' / '+String(figures.length).padStart(2,'0');
+const counter=document.createElement('button');counter.type='button';counter.className='gallery-page-number';counter.hidden=true;counter.textContent=number(0);document.body.append(counter);
+const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-close" type="button">×</button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">←</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">→</button></div>';document.body.append(viewer);
+const label=viewer.querySelector('.photo-viewer-label'),close=viewer.querySelector('.viewer-close'),prev=viewer.querySelector('.viewer-prev'),next=viewer.querySelector('.viewer-next'),stage=viewer.querySelector('.photo-viewer-stage'),pic=viewer.querySelector('.photo-viewer-image'),page=viewer.querySelector('.photo-viewer-number');
+let i=0,activeIndex=0,opener=null,raf=0;
+function setLabels(){const a=trans();label.textContent=a[0];viewer.setAttribute('aria-label',a[0]);close.setAttribute('aria-label',a[4]);prev.setAttribute('aria-label',a[2]);next.setAttribute('aria-label',a[3]);counter.setAttribute('aria-label',a[5]+' '+counter.textContent);figures.forEach((f,n)=>f.querySelector('.photo-open')?.setAttribute('aria-label',a[1]+' '+number(n)))}
+function show(n){i=Math.max(0,Math.min(figures.length-1,n));const src=images[i].getAttribute('src');pic.src=src;pic.alt=images[i].alt;page.textContent=number(i);prev.disabled=i===0;next.disabled=i===figures.length-1;pic.classList.remove('change-photo');void pic.offsetWidth;pic.classList.add('change-photo');setLabels()}
+function open(n,from){if(viewer.open)return;opener=from;show(n);document.body.classList.add('viewer-open');viewer.showModal();close.focus({preventScroll:true})}
+function end(){if(viewer.open)viewer.close()}
+viewer.addEventListener('close',()=>{document.body.classList.remove('viewer-open');opener?.focus({preventScroll:true});schedule()});
+close.addEventListener('click',end);prev.addEventListener('click',()=>show(i-1));next.addEventListener('click',()=>show(i+1));
+viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(i-1)}if(e.key==='ArrowRight'){e.preventDefault();show(i+1)}});
+let swipe=null;stage.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY}});stage.addEventListener('pointerup',e=>{if(!swipe)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.4)show(i+(dx<0?1:-1))});stage.addEventListener('pointercancel',()=>{swipe=null});
+images.forEach((img,n)=>{const button=document.createElement('button');button.type='button';button.className='photo-open';img.before(button);button.append(img);button.addEventListener('click',()=>open(n,button))});
+counter.addEventListener('click',()=>open(activeIndex,counter));
+function update(){raf=0;const section=collection.getBoundingClientRect();const visible=section.top<innerHeight*.86&&section.bottom>innerHeight*.18&&!viewer.open;counter.hidden=!visible;counter.classList.toggle('active',visible);if(!visible)return;let near=Infinity;const target=innerHeight*.48;figures.forEach((f,n)=>{const r=f.getBoundingClientRect(),d=target<r.top?r.top-target:target>r.bottom?target-r.bottom:0;if(d<near){near=d;activeIndex=n}});counter.textContent=number(activeIndex);counter.setAttribute('aria-label',trans()[5]+' '+counter.textContent)}
+function schedule(){if(!raf)raf=requestAnimationFrame(update)}
+window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);images.forEach(img=>img.addEventListener('load',schedule,{once:true}));new MutationObserver(setLabels).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});setLabels();schedule()
+})();
