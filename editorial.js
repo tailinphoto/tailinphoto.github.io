@@ -15,17 +15,35 @@ ru:['Просмотр','Открыть фотографию','Предыдуща
 const trans=()=>text[document.documentElement.dataset.locale]||text.en;
 const number=i=>String(i+1).padStart(2,'0')+' / '+String(figures.length).padStart(2,'0');
 const counter=document.createElement('button');counter.type='button';counter.className='gallery-page-number';counter.hidden=true;counter.textContent=number(0);document.body.append(counter);
-const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-close" type="button">×</button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">←</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">→</button></div>';document.body.append(viewer);
+const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="viewer-frame"><div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-close" type="button">×</button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">←</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">→</button></div></div>';document.body.append(viewer);
 const label=viewer.querySelector('.photo-viewer-label'),close=viewer.querySelector('.viewer-close'),prev=viewer.querySelector('.viewer-prev'),next=viewer.querySelector('.viewer-next'),stage=viewer.querySelector('.photo-viewer-stage'),pic=viewer.querySelector('.photo-viewer-image'),page=viewer.querySelector('.photo-viewer-number');
-let i=0,activeIndex=0,opener=null,raf=0;
+let i=0,activeIndex=0,opener=null,raf=0,layoutRaf=0;
+const isPhone=()=>/(iPhone|iPod|Android.*Mobile|Windows Phone)/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600);
+function computeLayout(w,h,phone,wide){
+ const sideways=phone&&wide&&h>w;
+ return{sideways,w:sideways?h:w,h:sideways?w:h};
+}
+function layoutViewer(){
+ layoutRaf=0;
+ const v=window.visualViewport;
+ const w=Math.round(v?.width||innerWidth),h=Math.round(v?.height||innerHeight);
+ const l=computeLayout(w,h,isPhone(),figures[i].dataset.wide==='true');
+ viewer.classList.toggle('phone-layout',isPhone());
+ viewer.classList.toggle('viewer-sideways',l.sideways);
+ viewer.style.setProperty('--view-width',w+'px');viewer.style.setProperty('--view-height',h+'px');
+ viewer.style.setProperty('--frame-width',l.w+'px');viewer.style.setProperty('--frame-height',l.h+'px');
+ viewer.style.setProperty('--offset-x',Math.round(v?.offsetLeft||0)+'px');viewer.style.setProperty('--offset-y',Math.round(v?.offsetTop||0)+'px');
+}
+function queueLayout(){if(viewer.open&&!layoutRaf)layoutRaf=requestAnimationFrame(layoutViewer)}
+window.addEventListener('resize',queueLayout,{passive:true});window.addEventListener('orientationchange',queueLayout,{passive:true});window.visualViewport?.addEventListener('resize',queueLayout,{passive:true});window.visualViewport?.addEventListener('scroll',queueLayout,{passive:true});
 function setLabels(){const a=trans();label.textContent=a[0];viewer.setAttribute('aria-label',a[0]);close.setAttribute('aria-label',a[4]);prev.setAttribute('aria-label',a[2]);next.setAttribute('aria-label',a[3]);counter.setAttribute('aria-label',a[5]+' '+counter.textContent);figures.forEach((f,n)=>f.querySelector('.photo-open')?.setAttribute('aria-label',a[1]+' '+number(n)))}
-function show(n){i=Math.max(0,Math.min(figures.length-1,n));viewer.classList.toggle('landscape-image',figures[i].dataset.wide==='true');const src=images[i].getAttribute('src');pic.src=src;pic.alt=images[i].alt;page.textContent=number(i);prev.disabled=i===0;next.disabled=i===figures.length-1;pic.classList.remove('change-photo');void pic.offsetWidth;pic.classList.add('change-photo');setLabels()}
-function open(n,from){if(viewer.open)return;opener=from;show(n);document.body.classList.add('viewer-open');viewer.showModal();close.focus({preventScroll:true})}
+function show(n){i=Math.max(0,Math.min(figures.length-1,n));viewer.classList.toggle('landscape-image',figures[i].dataset.wide==='true');layoutViewer();const src=images[i].getAttribute('src');pic.src=src;pic.alt=images[i].alt;page.textContent=number(i);prev.disabled=i===0;next.disabled=i===figures.length-1;pic.classList.remove('change-photo');void pic.offsetWidth;pic.classList.add('change-photo');setLabels()}
+function open(n,from){if(viewer.open)return;opener=from;show(n);document.body.classList.add('viewer-open');viewer.showModal();layoutViewer();close.focus({preventScroll:true})}
 function end(){if(viewer.open)viewer.close()}
 viewer.addEventListener('close',()=>{document.body.classList.remove('viewer-open');opener?.focus({preventScroll:true});schedule()});
 close.addEventListener('click',end);prev.addEventListener('click',()=>show(i-1));next.addEventListener('click',()=>show(i+1));
 viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(i-1)}if(e.key==='ArrowRight'){e.preventDefault();show(i+1)}});
-let swipe=null;stage.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY}});stage.addEventListener('pointerup',e=>{if(!swipe)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(viewer.classList.contains("landscape-image")&&matchMedia("(orientation:portrait) and (max-width:760px)").matches){[dx,dy]=[dy,-dx]}swipe=null;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.4)show(i+(dx<0?1:-1))});stage.addEventListener('pointercancel',()=>{swipe=null});
+let swipe=null;stage.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY}});stage.addEventListener('pointerup',e=>{if(!swipe)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.2){show(i+(dx<0?1:-1))}else if(isPhone()&&Math.abs(dy)>46&&Math.abs(dy)>Math.abs(dx)*1.2){show(i+(dy>0?1:-1))}});stage.addEventListener('pointercancel',()=>{swipe=null});
 images.forEach((img,n)=>{const button=document.createElement('button');button.type='button';button.className='photo-open';img.before(button);button.append(img);button.addEventListener('click',()=>open(n,button))});
 counter.addEventListener('click',()=>open(activeIndex,counter));
 function update(){raf=0;const section=collection.getBoundingClientRect();const visible=section.top<innerHeight*.86&&section.bottom>innerHeight*.18&&!viewer.open;counter.hidden=!visible;counter.classList.toggle('active',visible);if(!visible)return;let near=Infinity;const target=innerHeight*.48;figures.forEach((f,n)=>{const r=f.getBoundingClientRect(),d=target<r.top?r.top-target:target>r.bottom?target-r.bottom:0;if(d<near){near=d;activeIndex=n}});counter.textContent=number(activeIndex);counter.setAttribute('aria-label',trans()[5]+' '+counter.textContent)}
