@@ -24,3 +24,10 @@ html[data-locale="zh"] body,html[data-locale="zh"] body *{font-family:LocalFutur
 @media(max-width:760px){.cover-tap-hint{width:clamp(37px,10vw,52px)}}
 @keyframes cover-fade{0%,100%{opacity:0}25%,65%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.cover-tap-hint{transform:translate(-50%,-50%)}.cover-tap-hint.show-hint{animation:cover-fade 1.2s ease-in-out both}}
+
+/* Language marks: small horizontal capsules, with the same cascading timing. */
+.language-trigger,.language-option{width:52px;height:32px;border-radius:999px;line-height:1}
+.language-options{top:40px;gap:6px}
+@media(max-width:760px){.language-trigger,.language-option{width:48px;height:30px}.language-options{top:37px;gap:5px}}
+body.mobile-preview .language-trigger,body.mobile-preview .language-option{width:48px;height:30px}
+body.mobile-preview .language-options{top:37px;gap:5px}
