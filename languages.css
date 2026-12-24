@@ -31,3 +31,10 @@ html[data-locale="zh"] body,html[data-locale="zh"] body *{font-family:LocalFutur
 @media(max-width:760px){.language-trigger,.language-option{width:48px;height:30px}.language-options{top:37px;gap:5px}}
 body.mobile-preview .language-trigger,body.mobile-preview .language-option{width:48px;height:30px}
 body.mobile-preview .language-options{top:37px;gap:5px}
+
+/* Grow each capsule from almost a point; cascade in under one second. */
+.language-option{opacity:0;transform:translateY(-10px) scale(.02);transform-origin:center;transition-property:opacity,transform;transition-duration:.24s;transition-timing-function:ease,cubic-bezier(.4,0,.85,.4);transition-delay:calc((6 - var(--stagger)) * .035s)}
+.language-options{transition:visibility 0s .46s}
+.language-switch.is-open .language-options{transition-delay:0s}
+.language-switch.is-open .language-option{opacity:1;transform:translateY(0) scale(1);transition-duration:.30s;transition-timing-function:ease-out,cubic-bezier(.2,.75,.25,1);transition-delay:calc(var(--stagger) * .11s)}
+@media(prefers-reduced-motion:reduce){.language-switch .language-option{transition:none!important}.language-options{transition:none}}
