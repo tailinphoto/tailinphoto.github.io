@@ -41,3 +41,19 @@ body.viewer-open{overflow:hidden}
 .phone-layout .photo-viewer-image{width:100%;height:100%;max-height:100%;max-width:100%;object-fit:contain}
 .phone-layout .photo-viewer-top,.phone-layout .photo-viewer-bottom{padding:0 5%}
 .phone-layout button{min-height:40px;font-size:21px}
+
+/* Floating image: maximise the photograph, with a sparse translucent overlay. */
+.photo-viewer.phone-layout[open]{background:#f4f3f0;animation:viewer-enter .22s ease}
+.phone-layout .viewer-frame{display:block;overflow:hidden}
+.phone-layout .photo-viewer-stage{position:absolute;inset:0;display:grid;place-items:center;min-height:0;padding:0;touch-action:none}
+.phone-layout .photo-viewer-image{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.phone-layout .photo-viewer-top,.phone-layout .photo-viewer-bottom{position:absolute;left:0;right:0;border:0;padding:0 12px;z-index:2;pointer-events:none}
+.phone-layout .photo-viewer-top{top:8px;justify-content:flex-end}
+.phone-layout .photo-viewer-bottom{bottom:8px;justify-content:space-between}
+.phone-layout .photo-viewer-label{display:none}
+.phone-layout button,.phone-layout .photo-viewer-number{background:#f4f3f0c4;border:0;border-radius:20px;pointer-events:auto;opacity:.55;transition:opacity .15s ease;color:#232323}
+.phone-layout button:hover,.phone-layout button:focus-visible,.phone-layout .photo-viewer-number:hover{opacity:1}
+.phone-layout button:disabled{opacity:0;pointer-events:none}
+.phone-layout .photo-viewer-number{padding:7px 10px;font-size:11px;line-height:1;letter-spacing:.07em}
+.photo-viewer.orientation-settling .viewer-frame{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.photo-viewer[open]{animation:none!important}}
