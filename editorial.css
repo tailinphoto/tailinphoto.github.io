@@ -33,9 +33,9 @@ body.viewer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){body .signature-brand.ink-entry img,body .chapter-intro,.photo-viewer[open],.photo-viewer-image.change-photo{animation:none!important}.gallery-page-number{transition:none!important}}
 /* Landscape viewing on a portrait phone, without requiring system orientation lock. */
 @media (orientation:portrait) and (max-width:760px){
- .photo-viewer[open]{position:fixed;inset:auto;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;max-width:none;max-height:none;margin:0;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;grid-template-rows:43px minmax(0,1fr) 49px}
- .photo-viewer-stage{padding:7px 4%;touch-action:none}
- .photo-viewer-top,.photo-viewer-bottom{padding:0 5%}
+ .photo-viewer.landscape-image[open]{position:fixed;inset:auto;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;max-width:none;max-height:none;margin:0;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;grid-template-rows:43px minmax(0,1fr) 49px}
+ .photo-viewer.landscape-image .photo-viewer-stage{padding:7px 4%;touch-action:none}
+ .photo-viewer.landscape-image .photo-viewer-top,.photo-viewer.landscape-image .photo-viewer-bottom{padding:0 5%}
 }
 @media (orientation:landscape) and (max-height:600px){
  .photo-viewer[open]{grid-template-rows:43px minmax(0,1fr) 49px}
