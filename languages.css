@@ -1,0 +1,25 @@
+/* The language selector stays in the header on every screen. */
+body header,body.motion-home header,body.mobile-preview header{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:12px}
+.brandlockup{min-width:0}
+.language-switch{position:relative;flex:0 0 auto;z-index:30;--bubble:38px;--step:44px}
+.language-trigger,.language-option{appearance:none;background:#f4f3f0;color:#232323;border:1px solid #bcbab5;border-radius:50%;width:var(--bubble);height:var(--bubble);display:grid;place-items:center;padding:0;font:700 12px/1 Futura,Jost,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 8px #0000000b;touch-action:manipulation}
+.language-trigger:hover,.language-option:hover,.language-option[aria-pressed="true"]{background:#232323;color:#fff;border-color:#232323}
+.language-trigger[aria-expanded="true"]{background:#232323;color:#fff;border-color:#232323}
+.language-options{position:absolute;top:calc(var(--bubble) + 8px);right:0;display:flex;flex-direction:column;gap:6px;pointer-events:none;visibility:hidden;transition:visibility 0s .25s}
+.language-option{opacity:0;transform:translateY(-14px) scale(.55);transition:opacity .24s ease,transform .24s cubic-bezier(.2,.72,.25,1);transition-delay:0s}
+.language-switch.is-open .language-options{visibility:visible;pointer-events:auto;transition-delay:0s}
+.language-switch.is-open .language-option{opacity:1;transform:translateY(0) scale(1);transition-duration:.28s;transition-delay:calc(var(--stagger)*.12s)}
+html:not([data-locale="en"]) .chapter-notes>div{width:min(100%,190px)}
+html:not([data-locale="en"]) .chapter-notes p{overflow-wrap:anywhere}
+html:not([data-locale="en"]) .collection-heading,html:not([data-locale="en"]) footer{gap:10px;flex-wrap:wrap}
+html:not([data-locale="en"]) .brandlockup{letter-spacing:-.045em}
+html[data-locale="zh"] body,html[data-locale="zh"] body *{font-family:LocalFuturaBold,Futura,Jost,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif!important}
+@media(max-width:760px){body header,body.motion-home header,body.mobile-preview header{padding:12px 5%;min-height:54px;height:auto;align-items:center}.language-switch{--bubble:36px;--step:41px}.language-trigger,.language-option{font-size:11px}.language-options{gap:5px}.brandlockup{font-size:clamp(20px,5.9vw,26px)}.brandlockup .card-symbols{height:9px}.site-bottom-nav{gap:8px!important}.contact-details{min-width:0}html:not([data-locale="en"]) .chapter-notes>div{width:min(100%,190px)}.motion-home footer{flex-wrap:wrap;row-gap:7px}}
+@media(prefers-reduced-motion:reduce){.language-switch .language-option{transition:none!important}}
+/* A subtle, non-interactive tap cue, visible for only 1.2 seconds. */
+.cover-tap-hint{position:absolute;z-index:8;top:63%;left:67%;width:clamp(37px,5.2vw,68px);aspect-ratio:1;pointer-events:none;opacity:0;transform:translate(-50%,-50%) translateY(-8px);filter:drop-shadow(0 1px 3px #0006)}
+.cover-tap-hint svg{display:block;width:100%;height:100%}
+.cover-tap-hint.show-hint{animation:cover-tap 1.2s ease-in-out both}
+@keyframes cover-tap{0%{opacity:0;transform:translate(-50%,-50%) translateY(-8px) scale(1.03)}25%{opacity:.25;transform:translate(-50%,-50%) translateY(0) scale(1)}47%{opacity:.25;transform:translate(-50%,-50%) translateY(5px) scale(.88)}63%{opacity:.25;transform:translate(-50%,-50%) translateY(0) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) translateY(-5px) scale(1)}}
+@media(max-width:760px){.cover-tap-hint{width:clamp(37px,10vw,52px)}}
+@media(prefers-reduced-motion:reduce){.cover-tap-hint{display:none!important}}
