@@ -22,4 +22,5 @@ html[data-locale="zh"] body,html[data-locale="zh"] body *{font-family:LocalFutur
 .cover-tap-hint.show-hint{animation:cover-tap 1.2s ease-in-out both}
 @keyframes cover-tap{0%{opacity:0;transform:translate(-50%,-50%) translateY(-8px) scale(1.03)}25%{opacity:.25;transform:translate(-50%,-50%) translateY(0) scale(1)}47%{opacity:.25;transform:translate(-50%,-50%) translateY(5px) scale(.88)}63%{opacity:.25;transform:translate(-50%,-50%) translateY(0) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) translateY(-5px) scale(1)}}
 @media(max-width:760px){.cover-tap-hint{width:clamp(37px,10vw,52px)}}
-@media(prefers-reduced-motion:reduce){.cover-tap-hint{display:none!important}}
+@keyframes cover-fade{0%,100%{opacity:0}25%,65%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.cover-tap-hint{transform:translate(-50%,-50%)}.cover-tap-hint.show-hint{animation:cover-fade 1.2s ease-in-out both}}
