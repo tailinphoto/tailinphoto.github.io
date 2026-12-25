@@ -44,9 +44,9 @@ ru:['Просмотр','Открыть фотографию','Предыдуща
 const trans=()=>text[document.documentElement.dataset.locale]||text.en;
 const number=i=>String(i+1).padStart(2,'0')+' / '+String(figures.length).padStart(2,'0');
 const counter=document.createElement('button');counter.type='button';counter.className='gallery-page-number';counter.hidden=true;counter.textContent=number(0);document.body.append(counter);
-const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="viewer-frame"><div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-close" type="button">×</button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">−</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">+</button></div></div>';document.body.append(viewer);
+const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="viewer-frame"><div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-home" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><button class="viewer-close" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h17"/></svg></button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">−</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">+</button></div></div>';document.body.append(viewer);
 const label=viewer.querySelector('.photo-viewer-label'),close=viewer.querySelector('.viewer-close'),prev=viewer.querySelector('.viewer-prev'),next=viewer.querySelector('.viewer-next'),stage=viewer.querySelector('.photo-viewer-stage'),pic=viewer.querySelector('.photo-viewer-image'),page=viewer.querySelector('.photo-viewer-number');
-const frame=viewer.querySelector('.viewer-frame'),bottomControls=viewer.querySelector('.photo-viewer-bottom');
+const frame=viewer.querySelector('.viewer-frame'),bottomControls=viewer.querySelector('.photo-viewer-bottom'),cornerControls=viewer.querySelector('.photo-viewer-top'),home=viewer.querySelector('.viewer-home');
 let i=0,activeIndex=0,opener=null,raf=0,layoutRaf=0,restoreTimer=0,lastViewport=null;
 const isPhone=()=>/(iPhone|iPod|Android.*Mobile|Windows Phone)/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600);
 function computeLayout(w,h,phone,wide){
@@ -63,6 +63,7 @@ function layoutViewer(){
  const phone=isPhone();
  // The screen-fixed UI never inherits image-layers' transform or visibility.
  if(bottomControls.parentElement!==viewer)viewer.append(bottomControls);
+ if(cornerControls.parentElement!==viewer)viewer.append(cornerControls);
  viewer.classList.toggle('phone-layout',phone);
  viewer.classList.toggle('viewer-sideways',l.sideways);
  viewer.style.setProperty('--view-width',w+'px');viewer.style.setProperty('--view-height',h+'px');
@@ -71,12 +72,12 @@ function layoutViewer(){
 }
 function queueLayout(){if(viewer.open&&!layoutRaf)layoutRaf=requestAnimationFrame(layoutViewer)}
 window.addEventListener('resize',queueLayout,{passive:true});window.addEventListener('orientationchange',()=>{if(viewer.open){viewer.classList.add('orientation-settling');clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>viewer.classList.remove('orientation-settling'),240);queueLayout()}},{passive:true});window.visualViewport?.addEventListener('resize',queueLayout,{passive:true});window.visualViewport?.addEventListener('scroll',queueLayout,{passive:true});
-function setLabels(){const a=trans();label.textContent=a[0];viewer.setAttribute('aria-label',a[0]);close.setAttribute('aria-label',a[4]);prev.setAttribute('aria-label',a[2]);next.setAttribute('aria-label',a[3]);counter.setAttribute('aria-label',a[5]+' '+counter.textContent);figures.forEach((f,n)=>f.querySelector('.photo-open')?.setAttribute('aria-label',a[1]+' '+number(n)))}
+function setLabels(){const a=trans();label.textContent=a[0];viewer.setAttribute('aria-label',a[0]);const l=document.documentElement.dataset.locale||'en';close.setAttribute('aria-label',({en:'Back to gallery',zh:'返回图库',fr:'Retour à la galerie',es:'Volver a la galería',de:'Zurück zur Galerie',it:'Torna alla galleria',pt:'Voltar à galeria',ru:'Назад в галерею'})[l]||'Back to gallery');home.setAttribute('aria-label',({en:'Home',zh:'主页',fr:'Accueil',es:'Inicio',de:'Startseite',it:'Home',pt:'Início',ru:'Главная'})[l]||'Home');prev.setAttribute('aria-label',a[2]);next.setAttribute('aria-label',a[3]);counter.setAttribute('aria-label',a[5]+' '+counter.textContent);figures.forEach((f,n)=>f.querySelector('.photo-open')?.setAttribute('aria-label',a[1]+' '+number(n)))}
 function show(n){i=Math.max(0,Math.min(figures.length-1,n));viewer.classList.toggle('landscape-image',figures[i].dataset.wide==='true');layoutViewer();const src=images[i].getAttribute('src');pic.src=src;pic.alt=images[i].alt;page.textContent=String(i+1);prev.disabled=i===0;next.disabled=i===figures.length-1;pic.classList.remove('change-photo');void pic.offsetWidth;pic.classList.add('change-photo');setLabels()}
 function open(n,from){if(viewer.open)return;opener=from;show(n);document.body.classList.add('viewer-open');viewer.showModal();layoutViewer();close.focus({preventScroll:true})}
 function end(){if(viewer.open)viewer.close()}
 viewer.addEventListener('close',()=>{clearTimeout(restoreTimer);viewer.classList.remove('orientation-settling');lastViewport=null;document.body.classList.remove('viewer-open');opener?.focus({preventScroll:true});schedule()});
-close.addEventListener('click',end);prev.addEventListener('click',()=>show(i-1));next.addEventListener('click',()=>show(i+1));
+close.addEventListener('click',end);home.addEventListener('click',()=>{window.location.href='index.html'});prev.addEventListener('click',()=>show(i-1));next.addEventListener('click',()=>show(i+1));
 // The central grip behaves like a springy glass scrubber. Only a deliberate
 // drag changes the photo; releasing it returns to its fixed resting position.
 let grip=null,reboundTimer;
