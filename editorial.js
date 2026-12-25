@@ -18,7 +18,7 @@ if(title&&cover&&chapter){
    title.style.fontSize=reference+'px';
    const b=title.getBoundingClientRect();
    if(b.width&&b.height){
-    const cap=document.documentElement.dataset.locale==='zh'?(mobile?125:225):(mobile?82:155);
+    const cap=['zh','ja','ko'].includes(document.documentElement.dataset.locale)?(mobile?125:225):(mobile?82:155);
     const size=Math.max(18,Math.min(cap,reference*height/b.height,reference*width/b.width));
     title.style.fontSize=Math.floor(size)+'px';
    }
@@ -36,7 +36,7 @@ if(!/\/(?:index|mobile)\.html$/.test(location.pathname)&&location.pathname!=='/'
  controls.innerHTML='<a class="site-corner-home" href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a><button class="site-corner-back" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 3 13l6 6M3 13h12a5 5 0 0 0 0-10h-2"/></svg></button>';
  document.body.append(controls);
  const homeBtn=controls.querySelector('.site-corner-home'),backBtn=controls.querySelector('.site-corner-back');
- const names={en:['Home','Back'],zh:['主页','返回'],fr:['Accueil','Retour'],es:['Inicio','Volver'],de:['Startseite','Zurück'],it:['Home','Indietro'],pt:['Início','Voltar'],ru:['Главная','Назад']};
+ const names={en:['Home','Back'],zh:['主页','返回'],fr:['Accueil','Retour'],es:['Inicio','Volver'],de:['Startseite','Zurück'],it:['Home','Indietro'],pt:['Início','Voltar'],ru:['Главная','Назад'],ko:['홈','뒤로'],ja:['ホーム','戻る']};
  const updateNames=()=>{const n=names[document.documentElement.dataset.locale]||names.en;homeBtn.setAttribute('aria-label',n[0]);backBtn.setAttribute('aria-label',n[1]);};
  updateNames();new MutationObserver(updateNames).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});
  backBtn.addEventListener('click',()=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return}}catch{}location.href='index.html'});
@@ -53,7 +53,7 @@ es:['Sala de visualización','Ver fotografía','Fotografía anterior','Fotograf�
 de:['Betrachtungsraum','Fotografie ansehen','Vorheriges Foto','Nächstes Foto','Schließen','Aktuelles Foto'],
 it:['Sala di visione','Vedi fotografia','Fotografia precedente','Fotografia successiva','Chiudi','Fotografia attuale'],
 pt:['Sala de visualização','Ver fotografia','Fotografia anterior','Fotografia seguinte','Fechar','Fotografia atual'],
-ru:['Просмотр','Открыть фотографию','Предыдущая фотография','Следующая фотография','Закрыть','Текущая фотография']};
+ru:['Просмотр','Открыть фотографию','Предыдущая фотография','Следующая фотография','Закрыть','Текущая фотография'],ko:['몰입형 감상','사진 보기','이전 사진','다음 사진','닫기','현재 사진'],ja:['没入型ビュー','写真を見る','前の写真','次の写真','閉じる','現在の写真']};
 const trans=()=>text[document.documentElement.dataset.locale]||text.en;
 const number=i=>String(i+1).padStart(2,'0')+' / '+String(figures.length).padStart(2,'0');
 const counter=document.createElement('button');counter.type='button';counter.className='gallery-page-number';counter.hidden=true;counter.textContent=number(0);document.body.append(counter);
@@ -85,7 +85,7 @@ function layoutViewer(){
 }
 function queueLayout(){if(viewer.open&&!layoutRaf)layoutRaf=requestAnimationFrame(layoutViewer)}
 window.addEventListener('resize',queueLayout,{passive:true});window.addEventListener('orientationchange',()=>{if(viewer.open){viewer.classList.add('orientation-settling');clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>viewer.classList.remove('orientation-settling'),240);queueLayout()}},{passive:true});window.visualViewport?.addEventListener('resize',queueLayout,{passive:true});window.visualViewport?.addEventListener('scroll',queueLayout,{passive:true});
-function setLabels(){const a=trans();label.textContent=a[0];viewer.setAttribute('aria-label',a[0]);const l=document.documentElement.dataset.locale||'en';close.setAttribute('aria-label',({en:'Back to gallery',zh:'返回图库',fr:'Retour à la galerie',es:'Volver a la galería',de:'Zurück zur Galerie',it:'Torna alla galleria',pt:'Voltar à galeria',ru:'Назад в галерею'})[l]||'Back to gallery');home.setAttribute('aria-label',({en:'Home',zh:'主页',fr:'Accueil',es:'Inicio',de:'Startseite',it:'Home',pt:'Início',ru:'Главная'})[l]||'Home');prev.setAttribute('aria-label',a[2]);next.setAttribute('aria-label',a[3]);counter.setAttribute('aria-label',a[5]+' '+counter.textContent);figures.forEach((f,n)=>f.querySelector('.photo-open')?.setAttribute('aria-label',a[1]+' '+number(n)))}
+function setLabels(){const a=trans();label.textContent=a[0];viewer.setAttribute('aria-label',a[0]);const l=document.documentElement.dataset.locale||'en';close.setAttribute('aria-label',({en:'Back to gallery',zh:'返回图库',fr:'Retour à la galerie',es:'Volver a la galería',de:'Zurück zur Galerie',it:'Torna alla galleria',pt:'Voltar à galeria',ru:'Назад в галерею',ko:'갤러리로 돌아가기',ja:'ギャラリーに戻る'})[l]||'Back to gallery');home.setAttribute('aria-label',({en:'Home',zh:'主页',fr:'Accueil',es:'Inicio',de:'Startseite',it:'Home',pt:'Início',ru:'Главная',ko:'홈',ja:'ホーム'})[l]||'Home');prev.setAttribute('aria-label',a[2]);next.setAttribute('aria-label',a[3]);counter.setAttribute('aria-label',a[5]+' '+counter.textContent);figures.forEach((f,n)=>f.querySelector('.photo-open')?.setAttribute('aria-label',a[1]+' '+number(n)))}
 function show(n){i=Math.max(0,Math.min(figures.length-1,n));viewer.classList.toggle('landscape-image',figures[i].dataset.wide==='true');layoutViewer();const src=images[i].getAttribute('src');pic.src=src;pic.alt=images[i].alt;page.textContent=String(i+1);prev.disabled=i===0;next.disabled=i===figures.length-1;pic.classList.remove('change-photo');void pic.offsetWidth;pic.classList.add('change-photo');setLabels()}
 function open(n,from){if(viewer.open)return;opener=from;show(n);document.body.classList.add('viewer-open');viewer.showModal();layoutViewer();close.focus({preventScroll:true})}
 function end(){if(viewer.open)viewer.close()}

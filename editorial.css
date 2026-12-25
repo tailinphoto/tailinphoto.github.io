@@ -186,3 +186,6 @@ body .photo-viewer-top,body .photo-viewer-bottom{border-top:0!important;border-b
 body.viewer-open .site-corner-controls{display:none}
 body:has(.site-corner-controls) .gallery-page-number{bottom:max(64px,calc(env(safe-area-inset-bottom) + 54px))}
 body:has(.site-corner-controls) .site-bottom-nav{padding-bottom:55px}
+
+/* Upright CJK titles for Japanese and Korean as well as Chinese. */
+html:is([data-locale="ja"],[data-locale="ko"]) .chapter-series .chapter-title{writing-mode:vertical-rl;text-orientation:upright;transform:none;letter-spacing:.015em;line-height:1}

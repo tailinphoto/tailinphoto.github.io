@@ -48,3 +48,10 @@ body.mobile-preview .language-options{top:37px;gap:5px}
 .motion-cover .cover-tap-hint.show-hint{animation-duration:1.7s}
 /* Shrink the large centred tap cue slightly while retaining the 1.7s motion. */
 .motion-cover .cover-tap-hint{width:60%;height:60%}
+
+/* Ten languages, same scale-only cascade in under one second. */
+.language-option{transition-delay:calc((9 - var(--stagger)) * .025s)}
+.language-switch.is-open .language-option{transition-delay:calc(var(--stagger) * .06s)}
+html[data-locale="ja"] body,html[data-locale="ja"] body *{font-family:LocalFuturaBold,Futura,Jost,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif!important}
+html[data-locale="ko"] body,html[data-locale="ko"] body *{font-family:LocalFuturaBold,Futura,Jost,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif!important}
+@media(max-height:430px){.language-options{max-height:calc(100dvh - 80px);overflow-y:auto;scrollbar-width:none}.language-options::-webkit-scrollbar{display:none}.language-option{flex-shrink:0}}
