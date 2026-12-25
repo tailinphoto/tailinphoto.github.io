@@ -78,6 +78,40 @@ function open(n,from){if(viewer.open)return;opener=from;show(n);document.body.cl
 function end(){if(viewer.open)viewer.close()}
 viewer.addEventListener('close',()=>{clearTimeout(restoreTimer);viewer.classList.remove('orientation-settling');lastViewport=null;document.body.classList.remove('viewer-open');opener?.focus({preventScroll:true});schedule()});
 close.addEventListener('click',end);prev.addEventListener('click',()=>show(i-1));next.addEventListener('click',()=>show(i+1));
+// The central grip behaves like a springy glass scrubber. Only a deliberate
+// drag changes the photo; releasing it returns to its fixed resting position.
+let grip=null,reboundTimer;
+function pulse(){try{if(typeof navigator.vibrate==='function')navigator.vibrate(10)}catch{}}
+function setGlass(dx,dy){
+ const dyElastic=Math.max(-12,Math.min(12,dy*.30));
+ const pressure=Math.min(1,Math.abs(dy)/40);
+ bottomControls.style.setProperty('--glass-y',dyElastic+'px');
+ bottomControls.style.setProperty('--glass-sx',String(1-pressure*.045));
+ bottomControls.style.setProperty('--glass-sy',String(1+pressure*.12));
+ bottomControls.style.setProperty('--glass-energy',String(Math.max(.08,pressure*.75)));
+ bottomControls.style.setProperty('--glass-spot',dy<0?'0%':'100%');
+}
+page.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;clearTimeout(reboundTimer);bottomControls.classList.remove('glass-returning');
+ bottomControls.classList.add('glass-active');grip={x:e.clientX,y:e.clientY,base:i,axis:null};
+ page.setPointerCapture?.(e.pointerId);setGlass(0,0);e.preventDefault();
+});
+page.addEventListener('pointermove',e=>{
+ if(!grip)return;const dx=e.clientX-grip.x,dy=e.clientY-grip.y;
+ if(!grip.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=8)grip.axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+ setGlass(dx,grip.axis==='x'?0:dy);
+ const delta=grip.axis==='y'?-dy:dx;
+ const n=Math.max(0,Math.min(figures.length-1,grip.base+Math.trunc(delta/24)));
+ if(n!==i){show(n);pulse()}
+});
+function releaseGrip(){
+ if(!grip)return;grip=null;bottomControls.classList.remove('glass-active');
+ bottomControls.classList.add('glass-returning');setGlass(0,0);bottomControls.style.setProperty('--glass-energy','0');
+ clearTimeout(reboundTimer);reboundTimer=setTimeout(()=>bottomControls.classList.remove('glass-returning'),380);
+}
+page.addEventListener('pointerup',releaseGrip);page.addEventListener('pointercancel',releaseGrip);page.addEventListener('lostpointercapture',releaseGrip);
+window.addEventListener('orientationchange',releaseGrip,{passive:true});
+viewer.addEventListener('close',releaseGrip);
 viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(i-1)}if(e.key==='ArrowRight'){e.preventDefault();show(i+1)}});
 let swipe=null;stage.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY};if(e.pointerType==="touch")stage.setPointerCapture?.(e.pointerId)});stage.addEventListener('pointerup',e=>{if(!swipe)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.2){show(i+(dx<0?-1:1))}});stage.addEventListener('pointercancel',()=>{swipe=null});
 images.forEach((img,n)=>{const button=document.createElement('button');button.type='button';button.className='photo-open';img.before(button);button.append(img);button.addEventListener('click',()=>open(n,button))});

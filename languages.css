@@ -46,3 +46,5 @@ body.mobile-preview .language-options{top:37px;gap:5px}
 /* Large centred interaction cue, scaled within each cover's photograph. */
 .motion-cover .cover-tap-hint{top:50%;left:50%;width:70%;height:70%;aspect-ratio:auto}
 .motion-cover .cover-tap-hint.show-hint{animation-duration:1.7s}
+/* Shrink the large centred tap cue slightly while retaining the 1.7s motion. */
+.motion-cover .cover-tap-hint{width:60%;height:60%}

@@ -77,3 +77,47 @@ body .photo-viewer-top,body .photo-viewer-bottom{border-top:0!important;border-b
 /* Keep the mobile pager in the unrotated viewport, independent of photograph orientation. */
 .phone-layout > .photo-viewer-bottom{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));z-index:10;transform:none;visibility:visible;animation:none!important;transition:none!important;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 .phone-layout > .photo-viewer-bottom button,.phone-layout > .photo-viewer-bottom .photo-viewer-number{transform:none;animation:none!important;transition:none!important}
+/* One compact liquid-glass pager, with texture only on its central grip. */
+.photo-viewer .photo-viewer-bottom{
+ display:grid;grid-template-columns:42px minmax(62px,1fr) 42px;align-items:center;gap:0;
+ width:clamp(180px,19vw,218px);height:42px;box-sizing:border-box;padding:0!important;
+ justify-self:center;align-self:center;margin:0 auto;border:1px solid rgba(255,255,255,.68)!important;
+ border-radius:999px;overflow:hidden;
+ background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(244,243,240,.43));
+ -webkit-backdrop-filter:blur(15px) saturate(155%);backdrop-filter:blur(15px) saturate(155%);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.25),0 4px 18px rgba(0,0,0,.15);
+ color:#1b1b1b;pointer-events:auto;
+}
+.photo-viewer .photo-viewer-bottom button{
+ border:0;border-radius:0;min-width:0;min-height:40px;height:40px;width:42px;background:transparent;
+ opacity:1;padding:0;font-size:20px;line-height:1;color:inherit;pointer-events:auto;
+}
+.photo-viewer .photo-viewer-bottom button:disabled{opacity:.22;pointer-events:none}
+.photo-viewer .photo-viewer-bottom button:active{background:rgba(255,255,255,.28)}
+.photo-viewer .photo-viewer-bottom .photo-viewer-number{
+ position:relative;display:grid;place-items:center;height:100%;width:100%;padding:0;isolation:isolate;
+ background:none;color:#191919;border:0;border-radius:0;opacity:1;font-size:12px;letter-spacing:.07em;
+ font-weight:700;line-height:1;font-variant-numeric:tabular-nums;touch-action:none;user-select:none;
+ text-shadow:0 1px 2px rgba(255,255,255,.75);cursor:ew-resize;
+}
+.photo-viewer .photo-viewer-bottom .photo-viewer-number::before{
+ content:"";position:absolute;inset:7px 8px;z-index:-1;pointer-events:none;opacity:.23;
+ background-image:radial-gradient(circle,rgba(70,65,58,.26) .65px,transparent .95px);
+ background-size:5px 5px;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
+ border-radius:12px;
+}
+.photo-viewer.phone-layout > .photo-viewer-bottom{
+ left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));margin:0 auto;width:180px;height:38px;transform:none;
+ padding:0!important;grid-template-columns:38px minmax(62px,1fr) 38px;
+}
+.photo-viewer.phone-layout > .photo-viewer-bottom button{width:38px;height:36px;min-height:36px;font-size:19px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .photo-viewer .photo-viewer-bottom{background:rgba(244,243,240,.87)}
+}
+/* A subtle liquid-glass deformation follows the grip, then springs back. */
+.photo-viewer .photo-viewer-bottom{position:relative;touch-action:none;isolation:isolate}
+.photo-viewer.phone-layout > .photo-viewer-bottom{position:absolute}
+.photo-viewer .photo-viewer-bottom::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:var(--glass-energy,0);background:radial-gradient(ellipse at 50% var(--glass-spot,0%),rgba(255,255,255,.85),rgba(255,255,255,.18) 48%,transparent 72%)}
+.photo-viewer .photo-viewer-bottom.glass-active,.photo-viewer .photo-viewer-bottom.glass-returning{transform:translateY(var(--glass-y,0px)) scale(var(--glass-sx,1),var(--glass-sy,1))!important}
+.photo-viewer .photo-viewer-bottom.glass-returning{transition:transform .38s cubic-bezier(.19,1.35,.38,1)!important}
+@media(prefers-reduced-motion:reduce){.photo-viewer .photo-viewer-bottom.glass-active,.photo-viewer .photo-viewer-bottom.glass-returning{transform:none!important;transition:none!important}}
