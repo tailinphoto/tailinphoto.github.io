@@ -73,3 +73,7 @@ body .chapter-next,body .collection-heading,body .contact-main,body .contact-soc
 body .photo-viewer-top,body .photo-viewer-bottom{border-top:0!important;border-bottom:0!important}
 /* Explicit ivory backdrop inside the isolated blend group keeps paper strokes dark. */
 .chapter-series .chapter-stage{background:#f4f3f0}
+
+/* Keep the mobile pager in the unrotated viewport, independent of photograph orientation. */
+.phone-layout > .photo-viewer-bottom{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));z-index:10;transform:none;visibility:visible;animation:none!important;transition:none!important;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.phone-layout > .photo-viewer-bottom button,.phone-layout > .photo-viewer-bottom .photo-viewer-number{transform:none;animation:none!important;transition:none!important}

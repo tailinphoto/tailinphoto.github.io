@@ -46,6 +46,7 @@ const number=i=>String(i+1).padStart(2,'0')+' / '+String(figures.length).padStar
 const counter=document.createElement('button');counter.type='button';counter.className='gallery-page-number';counter.hidden=true;counter.textContent=number(0);document.body.append(counter);
 const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="viewer-frame"><div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-close" type="button">×</button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">←</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">→</button></div></div>';document.body.append(viewer);
 const label=viewer.querySelector('.photo-viewer-label'),close=viewer.querySelector('.viewer-close'),prev=viewer.querySelector('.viewer-prev'),next=viewer.querySelector('.viewer-next'),stage=viewer.querySelector('.photo-viewer-stage'),pic=viewer.querySelector('.photo-viewer-image'),page=viewer.querySelector('.photo-viewer-number');
+const frame=viewer.querySelector('.viewer-frame'),bottomControls=viewer.querySelector('.photo-viewer-bottom');
 let i=0,activeIndex=0,opener=null,raf=0,layoutRaf=0,restoreTimer=0,lastViewport=null;
 const isPhone=()=>/(iPhone|iPod|Android.*Mobile|Windows Phone)/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=600);
 function computeLayout(w,h,phone,wide){
@@ -59,7 +60,11 @@ function layoutViewer(){
  const l=computeLayout(w,h,isPhone(),figures[i].dataset.wide==='true');
  if(viewer.open&&lastViewport&&((lastViewport.w>lastViewport.h)!==(w>h))){viewer.classList.add('orientation-settling');clearTimeout(restoreTimer);restoreTimer=setTimeout(()=>viewer.classList.remove('orientation-settling'),170)}
  lastViewport={w,h};
- viewer.classList.toggle('phone-layout',isPhone());
+ const phone=isPhone();
+ // The screen-fixed UI never inherits image-layers' transform or visibility.
+ if(phone&&bottomControls.parentElement!==viewer)viewer.append(bottomControls);
+ else if(!phone&&bottomControls.parentElement!==frame)frame.append(bottomControls);
+ viewer.classList.toggle('phone-layout',phone);
  viewer.classList.toggle('viewer-sideways',l.sideways);
  viewer.style.setProperty('--view-width',w+'px');viewer.style.setProperty('--view-height',h+'px');
  viewer.style.setProperty('--frame-width',l.w+'px');viewer.style.setProperty('--frame-height',l.h+'px');
