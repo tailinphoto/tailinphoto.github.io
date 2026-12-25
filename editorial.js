@@ -62,8 +62,7 @@ function layoutViewer(){
  lastViewport={w,h};
  const phone=isPhone();
  // The screen-fixed UI never inherits image-layers' transform or visibility.
- if(phone&&bottomControls.parentElement!==viewer)viewer.append(bottomControls);
- else if(!phone&&bottomControls.parentElement!==frame)frame.append(bottomControls);
+ if(bottomControls.parentElement!==viewer)viewer.append(bottomControls);
  viewer.classList.toggle('phone-layout',phone);
  viewer.classList.toggle('viewer-sideways',l.sideways);
  viewer.style.setProperty('--view-width',w+'px');viewer.style.setProperty('--view-height',h+'px');
@@ -98,9 +97,10 @@ page.addEventListener('pointerdown',e=>{
 });
 page.addEventListener('pointermove',e=>{
  if(!grip)return;const dx=e.clientX-grip.x,dy=e.clientY-grip.y;
- if(!grip.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=8)grip.axis=Math.abs(dx)>=Math.abs(dy)?'x':'y';
- setGlass(dx,grip.axis==='x'?0:dy);
- const delta=grip.axis==='y'?-dy:dx;
+ if(!grip.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=8)grip.axis=Math.abs(dy)>=Math.abs(dx)?'y':'x';
+ if(grip.axis==='x')return;
+ setGlass(0,dy);
+ const delta=-dy;
  const n=Math.max(0,Math.min(figures.length-1,grip.base+Math.trunc(delta/24)));
  if(n!==i){show(n);pulse()}
 });
@@ -112,8 +112,9 @@ function releaseGrip(){
 page.addEventListener('pointerup',releaseGrip);page.addEventListener('pointercancel',releaseGrip);page.addEventListener('lostpointercapture',releaseGrip);
 window.addEventListener('orientationchange',releaseGrip,{passive:true});
 viewer.addEventListener('close',releaseGrip);
-viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();show(i-1)}if(e.key==='ArrowRight'){e.preventDefault();show(i+1)}});
-let swipe=null;stage.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY};if(e.pointerType==="touch")stage.setPointerCapture?.(e.pointerId)});stage.addEventListener('pointerup',e=>{if(!swipe)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.2){show(i+(dx<0?-1:1))}});stage.addEventListener('pointercancel',()=>{swipe=null});
+viewer.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){e.preventDefault();show(i-1)}if(e.key==='ArrowDown'){e.preventDefault();show(i+1)}});
+let wheelSum=0,wheelAt=0;viewer.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();const now=Date.now();if(now-wheelAt<280)return;wheelSum+=e.deltaY;if(Math.abs(wheelSum)>=36){show(i+(wheelSum>0?1:-1));wheelAt=now;wheelSum=0}}, {passive:false});
+let swipe=null;stage.addEventListener('pointerdown',e=>{swipe={x:e.clientX,y:e.clientY};if(e.pointerType==="touch")stage.setPointerCapture?.(e.pointerId)});stage.addEventListener('pointerup',e=>{if(!swipe)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dy)>46&&Math.abs(dy)>Math.abs(dx)*1.2){show(i+(dy<0?1:-1))}});stage.addEventListener('pointercancel',()=>{swipe=null});
 images.forEach((img,n)=>{const button=document.createElement('button');button.type='button';button.className='photo-open';img.before(button);button.append(img);button.addEventListener('click',()=>open(n,button))});
 counter.addEventListener('click',()=>open(activeIndex,counter));
 function update(){raf=0;const section=collection.getBoundingClientRect();const visible=section.top<innerHeight*.86&&section.bottom>innerHeight*.18&&!viewer.open;counter.hidden=!visible;counter.classList.toggle('active',visible);if(!visible)return;let near=Infinity;const target=innerHeight*.48;figures.forEach((f,n)=>{const r=f.getBoundingClientRect(),d=target<r.top?r.top-target:target>r.bottom?target-r.bottom:0;if(d<near){near=d;activeIndex=n}});counter.textContent=number(activeIndex);counter.setAttribute('aria-label',trans()[5]+' '+counter.textContent)}

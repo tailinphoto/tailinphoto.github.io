@@ -138,3 +138,19 @@ body .photo-viewer-top,body .photo-viewer-bottom{border-top:0!important;border-b
 .photo-viewer .photo-viewer-bottom::after{display:none!important}
 .photo-viewer .photo-viewer-bottom button,.photo-viewer .photo-viewer-bottom .photo-viewer-number{text-shadow:0 0 2px rgba(255,255,255,.9),0 1px 3px rgba(255,255,255,.8)}
 .photo-viewer .photo-viewer-bottom button:active{background:transparent!important}
+/* The pager sits on the unrotated screen's right edge; its digits stay upright. */
+.photo-viewer .viewer-frame{grid-template-rows:56px minmax(0,1fr)}
+.photo-viewer .photo-viewer-stage{touch-action:none}
+.photo-viewer > .photo-viewer-bottom,.photo-viewer.phone-layout > .photo-viewer-bottom{
+ position:absolute;inset:auto;top:0;bottom:0;left:auto;right:max(10px,env(safe-area-inset-right));margin:auto 0;
+ width:42px;height:clamp(142px,23vh,190px);grid-template-columns:1fr;grid-template-rows:38px minmax(58px,1fr) 38px;
+ z-index:10;transform:none;padding:0!important;
+}
+.photo-viewer.phone-layout > .photo-viewer-bottom{width:38px;height:160px;grid-template-rows:37px minmax(58px,1fr) 37px}
+.photo-viewer > .photo-viewer-bottom button,.photo-viewer.phone-layout > .photo-viewer-bottom button{width:100%;height:100%;min-width:0;min-height:0}
+.photo-viewer > .photo-viewer-bottom .photo-viewer-number{cursor:ns-resize;writing-mode:horizontal-tb}
+.photo-viewer > .photo-viewer-bottom .photo-viewer-number::before{inset:9px 6px;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent)}
+.photo-viewer > .photo-viewer-bottom::before{
+ -webkit-mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent),linear-gradient(to right,transparent,#000 4px,#000 calc(100% - 4px),transparent);
+ mask-image:linear-gradient(to bottom,transparent,#000 8px,#000 calc(100% - 8px),transparent),linear-gradient(to right,transparent,#000 4px,#000 calc(100% - 4px),transparent)
+}
