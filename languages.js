@@ -4,7 +4,11 @@ const D={"photography":{"zh":"摄影","fr":"photographie","es":"fotografía","de
 const choices=[['en','EN','English'],['zh','中文','中文'],['fr','FR','Français'],['es','ES','Español'],['de','DE','Deutsch'],['it','IT','Italiano'],['pt','PT','Português'],['ru','РУ','Русский'],['ko','한국어','한국어'],['ja','日本語','日本語']];
 const labels={en:'Choose language',zh:'选择语言',fr:'Choisir la langue',es:'Elegir idioma',de:'Sprache wählen',it:'Scegli la lingua',pt:'Escolher idioma',ru:'Выбрать язык',ko:'언어 선택',ja:'言語を選択'};
 const valid=x=>choices.some(c=>c[0]===x);
-let current='en';try{let q=new URL(location.href).searchParams.get('lang'),saved=localStorage.getItem('tailin-language');if(valid(q))current=q;else if(valid(saved))current=saved}catch{}
+// Each arrival on the homepage intentionally starts in a random language.
+const isHome=document.body.classList.contains('motion-home');
+const randomLanguage=()=>choices[Math.floor(Math.random()*choices.length)][0];
+let current=isHome?randomLanguage():'en';
+if(!isHome){try{const q=new URL(location.href).searchParams.get('lang');if(valid(q))current=q;else{const saved=localStorage.getItem('tailin-language');if(valid(saved))current=saved}}catch{}}
 const original=new Map(),attrs=new Map();
 const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
 while(walk.nextNode()){const n=walk.currentNode;if(n.parentElement.closest('script,style,svg'))continue;let key=n.nodeValue.trim();if(D[key])original.set(n,{key,prefix:n.nodeValue.match(/^\s*/)[0],suffix:n.nodeValue.match(/\s*$/)[0]})}
@@ -33,4 +37,6 @@ box.addEventListener('keydown',e=>{if(e.key==='Escape')close(true);if(e.key==='A
 box.addEventListener('focusout',e=>{if(e.relatedTarget&&!box.contains(e.relatedTarget))close()});
 document.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(!link)return;try{const u=new URL(link.href);if(u.origin===location.origin&&u.pathname.endsWith('.html')){if(current==='en')u.searchParams.delete('lang');else u.searchParams.set('lang',current);link.href=u.href}}catch{}},true);
 apply(current);
+// A browser back/forward cache restore is also a fresh home arrival.
+if(isHome)window.addEventListener('pageshow',e=>{if(e.persisted){close();apply(randomLanguage())}});
 })();
