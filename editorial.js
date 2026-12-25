@@ -29,6 +29,19 @@ if(title&&cover&&chapter){
  new MutationObserver(fitTitle).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});
  document.fonts?.ready.then(fitTitle);fitTitle();
 }
+
+// Shared corner navigation on all secondary pages; modal controls remain separate.
+if(!/\/(?:index|mobile)\.html$/.test(location.pathname)&&location.pathname!=='/'){
+ const controls=document.createElement('div');controls.className='site-corner-controls';
+ controls.innerHTML='<a class="site-corner-home" href="index.html"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a><button class="site-corner-back" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 3 13l6 6M3 13h12a5 5 0 0 0 0-10h-2"/></svg></button>';
+ document.body.append(controls);
+ const homeBtn=controls.querySelector('.site-corner-home'),backBtn=controls.querySelector('.site-corner-back');
+ const names={en:['Home','Back'],zh:['主页','返回'],fr:['Accueil','Retour'],es:['Inicio','Volver'],de:['Startseite','Zurück'],it:['Home','Indietro'],pt:['Início','Voltar'],ru:['Главная','Назад']};
+ const updateNames=()=>{const n=names[document.documentElement.dataset.locale]||names.en;homeBtn.setAttribute('aria-label',n[0]);backBtn.setAttribute('aria-label',n[1]);};
+ updateNames();new MutationObserver(updateNames).observe(document.documentElement,{attributes:true,attributeFilter:['data-locale']});
+ backBtn.addEventListener('click',()=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return}}catch{}location.href='index.html'});
+}
+
 const collection=document.querySelector('.chapter-collection');if(!collection)return;
 const figures=[...collection.querySelectorAll('figure')];if(!figures.length)return;
 const images=figures.map(f=>f.querySelector('img'));
@@ -44,7 +57,7 @@ ru:['Просмотр','Открыть фотографию','Предыдуща
 const trans=()=>text[document.documentElement.dataset.locale]||text.en;
 const number=i=>String(i+1).padStart(2,'0')+' / '+String(figures.length).padStart(2,'0');
 const counter=document.createElement('button');counter.type='button';counter.className='gallery-page-number';counter.hidden=true;counter.textContent=number(0);document.body.append(counter);
-const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="viewer-frame"><div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-home" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><button class="viewer-close" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h17"/></svg></button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">−</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">+</button></div></div>';document.body.append(viewer);
+const viewer=document.createElement('dialog');viewer.className='photo-viewer';viewer.innerHTML='<div class="viewer-frame"><div class="photo-viewer-top"><span class="photo-viewer-label"></span><button class="viewer-home" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5"/></svg></button><button class="viewer-close" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 3 13l6 6M3 13h12a5 5 0 0 0 0-10h-2"/></svg></button></div><div class="photo-viewer-stage"><img class="photo-viewer-image" alt="" draggable="false"></div><div class="photo-viewer-bottom"><button class="viewer-prev" type="button">−</button><span class="photo-viewer-number" aria-live="polite"></span><button class="viewer-next" type="button">+</button></div></div>';document.body.append(viewer);
 const label=viewer.querySelector('.photo-viewer-label'),close=viewer.querySelector('.viewer-close'),prev=viewer.querySelector('.viewer-prev'),next=viewer.querySelector('.viewer-next'),stage=viewer.querySelector('.photo-viewer-stage'),pic=viewer.querySelector('.photo-viewer-image'),page=viewer.querySelector('.photo-viewer-number');
 const frame=viewer.querySelector('.viewer-frame'),bottomControls=viewer.querySelector('.photo-viewer-bottom'),cornerControls=viewer.querySelector('.photo-viewer-top'),home=viewer.querySelector('.viewer-home');
 let i=0,activeIndex=0,opener=null,raf=0,layoutRaf=0,restoreTimer=0,lastViewport=null;

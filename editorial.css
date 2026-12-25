@@ -172,4 +172,17 @@ body .photo-viewer-top,body .photo-viewer-bottom{border-top:0!important;border-b
  -webkit-backdrop-filter:blur(12px) saturate(110%);backdrop-filter:blur(12px) saturate(110%);
  -webkit-mask-image:radial-gradient(circle,#000 62%,transparent 100%);mask-image:radial-gradient(circle,#000 62%,transparent 100%);
 }
-.photo-viewer > .photo-viewer-top button svg{width:22px;height:22px;filter:drop-shadow(0 1px 1px rgba(255,255,255,.7))}
+.photo-viewer > .photo-viewer-top button svg{width:22px;height:22px;filter:none}
+
+/* Borderless control bubbles; only softly feathered translucent fill. */
+.photo-viewer > .photo-viewer-top button,.photo-viewer > .photo-viewer-top button::before{border:0!important;box-shadow:none!important}
+.photo-viewer > .photo-viewer-top button::before{-webkit-mask-image:radial-gradient(circle,#000 42%,rgba(0,0,0,.7) 61%,transparent 83%);mask-image:radial-gradient(circle,#000 42%,rgba(0,0,0,.7) 61%,transparent 83%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* Shared screen-fixed corner controls, visually identical to the viewer. */
+.site-corner-controls{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));display:flex;justify-content:space-between;z-index:30;pointer-events:none}
+.site-corner-controls>a,.site-corner-controls>button{appearance:none;display:grid;place-items:center;width:42px;height:42px;box-sizing:border-box;padding:0;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;color:#1b1b1b;position:relative;isolation:isolate;pointer-events:auto;cursor:pointer;text-decoration:none;transition:none}
+.site-corner-controls>a::before,.site-corner-controls>button::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;background:rgba(244,243,240,.15);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);mask-image:radial-gradient(circle,#000 42%,rgba(0,0,0,.7) 61%,transparent 83%);-webkit-mask-image:radial-gradient(circle,#000 42%,rgba(0,0,0,.7) 61%,transparent 83%);border:0!important;box-shadow:none!important}
+.site-corner-controls svg{display:block;width:22px;height:22px;filter:none}
+body.viewer-open .site-corner-controls{display:none}
+body:has(.site-corner-controls) .gallery-page-number{bottom:max(64px,calc(env(safe-area-inset-bottom) + 54px))}
+body:has(.site-corner-controls) .site-bottom-nav{padding-bottom:55px}
