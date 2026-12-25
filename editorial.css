@@ -121,3 +121,20 @@ body .photo-viewer-top,body .photo-viewer-bottom{border-top:0!important;border-b
 .photo-viewer .photo-viewer-bottom.glass-active,.photo-viewer .photo-viewer-bottom.glass-returning{transform:translateY(var(--glass-y,0px)) scale(var(--glass-sx,1),var(--glass-sy,1))!important}
 .photo-viewer .photo-viewer-bottom.glass-returning{transition:transform .38s cubic-bezier(.19,1.35,.38,1)!important}
 @media(prefers-reduced-motion:reduce){.photo-viewer .photo-viewer-bottom.glass-active,.photo-viewer .photo-viewer-bottom.glass-returning{transform:none!important;transition:none!important}}
+/* Matte, nearly transparent glass: feather its own layer, not the controls. */
+.photo-viewer .photo-viewer-bottom{
+ border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible;
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.photo-viewer .photo-viewer-bottom::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;z-index:-2;pointer-events:none;
+ background:rgba(244,243,240,.15);
+ -webkit-backdrop-filter:blur(12px) saturate(110%);backdrop-filter:blur(12px) saturate(110%);
+ -webkit-mask-image:linear-gradient(to bottom,transparent,#000 5px,#000 calc(100% - 5px),transparent),linear-gradient(to right,transparent,#000 8px,#000 calc(100% - 8px),transparent);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to bottom,transparent,#000 5px,#000 calc(100% - 5px),transparent),linear-gradient(to right,transparent,#000 8px,#000 calc(100% - 8px),transparent);
+ mask-composite:intersect;
+}
+.photo-viewer .photo-viewer-bottom::after{display:none!important}
+.photo-viewer .photo-viewer-bottom button,.photo-viewer .photo-viewer-bottom .photo-viewer-number{text-shadow:0 0 2px rgba(255,255,255,.9),0 1px 3px rgba(255,255,255,.8)}
+.photo-viewer .photo-viewer-bottom button:active{background:transparent!important}
