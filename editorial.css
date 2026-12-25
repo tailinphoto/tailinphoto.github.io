@@ -61,3 +61,9 @@ body.viewer-open{overflow:hidden}
 .chapter-series .chapter-title{font-size:clamp(48px,8vw,155px);line-height:.88;letter-spacing:-.06em;max-height:none;max-width:none;width:max-content;height:max-content;align-self:start;justify-self:end;padding:0;z-index:3}
 html[data-locale="zh"] .chapter-series .chapter-title{writing-mode:vertical-rl;text-orientation:upright;transform:none;font-size:clamp(70px,13vw,225px);letter-spacing:.015em;line-height:1}
 @media(max-width:760px){.chapter-series .chapter-title{font-size:clamp(37px,13vw,82px);justify-self:end;line-height:.9}html[data-locale="zh"] .chapter-series .chapter-title{font-size:clamp(60px,21vw,125px);line-height:1}}
+/* One continuous handwritten stroke: dark on ivory, light crossing the dark title. */
+.chapter-series .chapter-handwritten svg.ink-on-paper{
+  z-index:4;
+  filter:brightness(0) invert(1);
+  mix-blend-mode:difference;
+}
