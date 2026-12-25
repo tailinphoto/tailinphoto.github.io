@@ -55,3 +55,6 @@ body.mobile-preview .language-options{top:37px;gap:5px}
 html[data-locale="ja"] body,html[data-locale="ja"] body *{font-family:LocalFuturaBold,Futura,Jost,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif!important}
 html[data-locale="ko"] body,html[data-locale="ko"] body *{font-family:LocalFuturaBold,Futura,Jost,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif!important}
 @media(max-height:430px){.language-options{max-height:calc(100dvh - 80px);overflow-y:auto;scrollbar-width:none}.language-options::-webkit-scrollbar{display:none}.language-option{flex-shrink:0}}
+
+/* Native-script language labels, consistent across all selected locales. */
+.language-trigger,.language-option{white-space:nowrap;letter-spacing:0;font-family:LocalFuturaBold,Futura,Jost,"PingFang SC","Hiragino Sans","Apple SD Gothic Neo","Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans CJK KR",Arial,sans-serif}
