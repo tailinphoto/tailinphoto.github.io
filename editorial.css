@@ -67,3 +67,9 @@ html[data-locale="zh"] .chapter-series .chapter-title{writing-mode:vertical-rl;t
   filter:brightness(0) invert(1);
   mix-blend-mode:difference;
 }
+/* Whitespace, rather than horizontal rules, separates sections. */
+body header,body.motion-home header,body footer,body .site-bottom-nav,body.motion-home .site-bottom-nav,body.mobile-preview .site-bottom-nav,
+body .chapter-next,body .collection-heading,body .contact-main,body .contact-social,body .contact-back,body .info a,
+body .photo-viewer-top,body .photo-viewer-bottom{border-top:0!important;border-bottom:0!important}
+/* Explicit ivory backdrop inside the isolated blend group keeps paper strokes dark. */
+.chapter-series .chapter-stage{background:#f4f3f0}
