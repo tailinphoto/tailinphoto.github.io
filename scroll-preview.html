@@ -61,6 +61,16 @@ dialog::backdrop{background:var(--paper)}.full-visual{position:absolute;inset:40
 @media(max-width:760px){:root{--column:clamp(78px,25vw,128px);--wall-gap:14px}.track{inset:70px 0 160px}.wall-col{gap:14px;padding:8px 0}.title-zone{bottom:82px}.title-zone h1{font-size:clamp(30px,8vw,53px)}}
 @media(prefers-reduced-motion:reduce){.photo-frame>img{filter:none;opacity:1}.photo-frame.warped>img{opacity:1}.bend-canvas{display:none!important}}
  .track{--clear-edge:clamp(19px,4vw,52px);--glaze-edge:clamp(62px,11vw,150px);mask-image:linear-gradient(to right,transparent var(--clear-edge),rgba(0,0,0,.30) calc(var(--clear-edge) + 17px),#000 var(--glaze-edge),#000 calc(100% - var(--glaze-edge)),rgba(0,0,0,.30) calc(100% - var(--clear-edge) - 17px),transparent calc(100% - var(--clear-edge)));-webkit-mask-image:linear-gradient(to right,transparent var(--clear-edge),rgba(0,0,0,.30) calc(var(--clear-edge) + 17px),#000 var(--glaze-edge),#000 calc(100% - var(--glaze-edge)),rgba(0,0,0,.30) calc(100% - var(--clear-edge) - 17px),transparent calc(100% - var(--clear-edge)))}
+
+.wall-col{position:relative;transform-origin:50% 50%;transform-style:preserve-3d;backface-visibility:hidden;--photo-opacity:1}
+.photo-frame{overflow:visible;transform:none}
+.photo-frame>img{filter:grayscale(var(--gray,0));opacity:1}
+.photo-frame .lens{display:block!important;transform:none;opacity:0;mask-image:linear-gradient(to right,transparent 55%,#000);-webkit-mask-image:linear-gradient(to right,transparent 55%,#000)}
+.photo-frame .lens.on{opacity:var(--optic,0)}
+.wall-col.left-side .photo-frame .lens{mask-image:linear-gradient(to left,transparent 55%,#000);-webkit-mask-image:linear-gradient(to left,transparent 55%,#000)}
+.wall-col.left-side .lens img{filter:grayscale(var(--gray,0)) url(#prism-left)}
+.wall-col:not(.left-side) .lens img{filter:grayscale(var(--gray,0)) url(#prism-right)}
+@media(prefers-reduced-motion:reduce){.wall-col{transform:none!important;opacity:1!important}.lens{display:none!important}}
 </style></head>
 <body class="motion-home">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="prism-left" x="-9%" y="-9%" width="118%" height="118%" color-interpolation-filters="sRGB">
@@ -103,76 +113,37 @@ const columns=[];
 for(let i=0;i<data.length;){const subject=data[i].subject,tone=data[i].series,indices=[];while(i<data.length&&data[i].subject===subject&&data[i].series===tone)indices.push(i++);for(let n=0;n<indices.length;n+=4)columns.push(indices.slice(n,n+4))}
 for(let c=0;c<3;c++){const sec=document.createElement('div');sec.className='cycle';for(let col of columns){const v=document.createElement('div');v.className='wall-col';v.dataset.subject=data[col[0]].subject;for(let i of col)v.append(createCard(data[i],i,c));sec.append(v)}track.append(sec)}
 cards=[...track.querySelectorAll('.card')];
-let previousVisible=new Set(),lastScroll=0,lastMotionTime=0,motionVelocity=0,motionEnvelope=0,lastMotion=0;
-function stopWarp(b){b.querySelector('.photo-frame').classList.remove('warped')}
-function renderWarp(b,left,width,edge,gray){
- const f=b.querySelector('.photo-frame'),im=f.querySelector('img');if(!im.complete||!im.naturalWidth){stopWarp(b);return}
- const h=b.offsetHeight,margin=48,H=h+2*margin,W=width,fit=Math.min(W/im.naturalWidth,h/im.naturalHeight);
- const iw=im.naturalWidth*fit,ih=im.naturalHeight*fit,ix=(W-iw)/2,iy=margin+(h-ih)/2;
- const power=motionEnvelope;
- const direction=left+width/2<track.clientWidth/2?'left':'right';
- const edgeX=direction==='left'?left+ix:left+ix+iw;
- const maxDist=Math.min(track.clientWidth*.39,330);
- const fadeMargin=Math.max(19,Math.min(52,track.clientWidth*.04));const closeness=1-Math.min(1,Math.abs(direction==='left'?edgeX-fadeMargin:track.clientWidth-fadeMargin-edgeX)/maxDist);
- const strength=power*closeness;
- if(edge<.005||strength<.008){stopWarp(b);return}
- let cv=f.querySelector('canvas');if(!cv){cv=document.createElement('canvas');cv.className='bend-canvas';cv.setAttribute('aria-hidden','true');f.append(cv)}
- if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
- const ctx=cv.getContext('2d',{willReadFrequently:true});if(!ctx){stopWarp(b);return}
- ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- const bend=Math.min(46,ih*.43)*strength;
- const stripe=2;
- for(let x=0;x<iw;x+=stripe){
-  const u=(x+stripe*.5)/iw,outer=direction==='left'?1-u:u;
-  const weight=outer*outer;const dy=bend*weight;
-  const sw=Math.min(stripe+1,iw-x),sx=x/iw*im.naturalWidth,srcw=sw/iw*im.naturalWidth;
-  ctx.drawImage(im,sx,0,srcw,im.naturalHeight,ix+x,iy+dy,sw,ih);
- }
- // Small yellow/blue separation, feathered only into the outward edge.
- if(gray>.015||strength>.08){
- const d=ctx.getImageData(0,0,W,H),src=new Uint8ClampedArray(d.data),out=d.data;
- const dispersion=strength*.85;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const k=(y*W+x)*4;if(src[k+3]===0)continue;
-  const luma=src[k]*.2126+src[k+1]*.7152+src[k+2]*.0722;
-  const local=Math.max(0,Math.min(1,(x-ix)/Math.max(1,iw)));
-  const o=direction==='left'?1-local:local,fr=dispersion*o*o*o;
-  const off=Math.min(1,fr),sign=direction==='left'?-1:1,ka=(y*W+Math.max(0,Math.min(W-1,x+sign)))*4,kb=(y*W+Math.max(0,Math.min(W-1,x-sign)))*4;
-  const la=src[ka]*.2126+src[ka+1]*.7152+src[ka+2]*.0722,lb=src[kb]*.2126+src[kb+1]*.7152+src[kb+2]*.0722;
-  const on=(src[ka+3]&&src[kb+3])?off:0;
-  for(let c=0;c<3;c++){const base=src[k+c]*(1-gray)+luma*gray;const idx=c===2?kb:ka,L=c===2?lb:la;const shifted=src[idx+c]*(1-gray)+L*gray;out[k+c]=base*(1-on)+shifted*on}
- }
- ctx.putImageData(d,0,0)
- }
- f.classList.add('warped');b.dataset.bend=bend.toFixed(2)
-}
+const wallColumns=[...track.querySelectorAll('.wall-col')];
+function smoothstep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
 function renderMotion(){
- if(reduced)return;
- const vw=track.clientWidth,sl=track.scrollLeft,mid=vw/2,now=performance.now(),dt=Math.max(8,now-lastMotionTime||16),delta=sl-lastScroll;
- const raw=(Math.abs(delta)>cycleWidth*.5||!lastMotionTime)?0:delta/dt;
- if(lastMotionTime&&Math.abs(delta)>.02&&Math.abs(delta)<cycleWidth*.5)lastMotion=now;
- const moving=now-lastMotion<145&&lastMotion>0;
- const desired=moving?1:0;
- motionEnvelope+=(desired-motionEnvelope)*(moving?.62:.16);
- motionVelocity=motionVelocity*.68+raw*.32;lastScroll=sl;lastMotionTime=now;
- const visible=new Set(),edgeRange=Math.min(vw*.41,345);
- for(const b of cards){
-  const x=b.getBoundingClientRect(),left=x.left,right=x.right,w=b.offsetWidth;if(right<0||left>vw)continue;
-  visible.add(b);
-  const distance=Math.abs(left+w/2-mid)/Math.max(1,mid);
-  const t=Math.min(1,Math.max(0,(distance-.22)/.78)),smooth=t*t*(3-2*t);
-  // Like the reference: other groups gently recede; central group's photos keep natural tones.
-  const isCurrent=data[+b.dataset.i].subject===data[active].subject;
-  const gray=Math.max(smooth,isCurrent?0:.60),fade=1-Math.max(smooth*.45,isCurrent?0:.28);
-  b.style.setProperty('--gray',gray.toFixed(3));b.style.setProperty('--photo-opacity',fade.toFixed(3));
-  const fadeMargin=Math.max(19,Math.min(52,vw*.04));const edge=Math.max(0,Math.min(1,1-Math.min(Math.abs(left-fadeMargin),Math.abs(vw-fadeMargin-right))/edgeRange));
-  renderWarp(b,left,w,edge,gray);
+ const vw=track.clientWidth,sl=track.scrollLeft,mid=vw/2;
+ // Wrap the linear layout around a virtual cylinder, then use perspective projection.
+ const R=vw*.67,cam=R*1.8,limit=1.22;
+ for(const col of wallColumns){
+  const x=col.offsetLeft+col.offsetWidth/2-sl-mid;
+  const theta=x/R,angle=Math.abs(theta);
+  const visible=reduced?Math.abs(x)<mid+col.offsetWidth:angle<limit;
+  if(!visible){col.style.visibility='hidden';col.style.pointerEvents='none';continue}
+  col.style.visibility='visible';col.style.pointerEvents='auto';
+  if(reduced){col.style.transform='none';col.style.opacity='1';continue}
+  const z=R*(1-Math.cos(theta)),perspective=cam/(cam+z);
+  const projected=R*Math.sin(theta)*perspective;
+  const dx=projected-x;
+  const edge=smoothstep(.48,1.22,angle),vanish=smoothstep(.92,limit,angle);
+  // The entire column is rotated around its y axis; rows retain their grid positions.
+  col.style.transform='translate3d('+dx.toFixed(2)+'px,0,0) scale('+perspective.toFixed(5)+') perspective('+Math.max(380,cam).toFixed(0)+'px) rotateY('+ (theta*180/Math.PI).toFixed(3)+'deg)';
+  const isCurrent=col.dataset.subject===data[active].subject;
+  col.style.opacity=((1-vanish)*(1-(isCurrent?.10:.40)*Math.max(edge,.6))).toFixed(3);
+  col.style.setProperty('--gray',Math.max(edge*.92,isCurrent?0:.68).toFixed(3));
+  col.style.setProperty('--optic',(smoothstep(.60,1.12,angle)*.33).toFixed(3));
+  col.classList.toggle('left-side',x<0);
+  for(const b of col.children){const l=b.querySelector('.lens');if(angle>.60&&angle<1.20){
+   if(!l.firstChild){const im=new Image();im.src=data[+b.dataset.i].src;im.alt='';l.append(im)}l.classList.add('on')
+  }else l.classList.remove('on')}
+  col.dataset.angle=(theta*180/Math.PI).toFixed(2);col.dataset.depth=z.toFixed(2);col.dataset.perspective=perspective.toFixed(3);
  }
- for(const b of previousVisible)if(!visible.has(b)){stopWarp(b);b.style.removeProperty('--gray');b.style.removeProperty('--photo-opacity')}
- previousVisible=visible;
- if(Math.abs(motionVelocity)>.025||motionEnvelope>.015||moving)requestUpdate();
 }
-function cardCenter(b){const r=b.getBoundingClientRect(),t=track.getBoundingClientRect();return track.scrollLeft+r.left-t.left+r.width/2}
+function cardCenter(b){const col=b.closest('.wall-col');return col.offsetLeft+col.offsetWidth/2}
 function center(i,behavior='auto'){const candidates=cards.filter(b=>+b.dataset.i===i),middle=track.scrollLeft+track.clientWidth/2;if(!candidates.length)return;const b=candidates.reduce((a,x)=>Math.abs(cardCenter(x)-middle)<Math.abs(cardCenter(a)-middle)?x:a,candidates[0]);const pos=cardCenter(b)-track.clientWidth/2;if(behavior==='smooth'&&!reduced){target=pos;animate()}else{track.scrollLeft=pos;target=track.scrollLeft}}
 function measure(){const a=track.children[0],b=track.children[1];cycleWidth=b.offsetLeft-a.offsetLeft;if(!cycleWidth)return;if(!initDone){const first=cards[data.length];track.scrollLeft=cardCenter(first)-track.clientWidth/2;target=track.scrollLeft;initDone=true}else center(active);update()}
 function normalize(){if(!cycleWidth)return;let jump=0;if(track.scrollLeft<cycleWidth*.45)jump=cycleWidth;else if(track.scrollLeft>cycleWidth*2.45)jump=-cycleWidth;if(jump){track.scrollLeft+=jump;target+=jump;if(drag)drag.start+=jump}}
