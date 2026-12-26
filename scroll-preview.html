@@ -129,9 +129,10 @@ function renderMotion(){
   const z=R*(1-Math.cos(theta)),perspective=cam/(cam+z);
   const projected=R*Math.sin(theta)*perspective;
   const dx=projected-x;
+  const k=R/cam,denom=1+k*(1-Math.cos(theta));const jac=Math.max(.015,((1+k)*Math.cos(theta)-k)/(denom*denom));const tangentCompress=Math.min(1,jac/Math.max(.025,perspective*Math.cos(theta)));
   const edge=smoothstep(.48,1.22,angle),vanish=smoothstep(.92,limit,angle);
   // The entire column is rotated around its y axis; rows retain their grid positions.
-  col.style.transform='translate3d('+dx.toFixed(2)+'px,0,0) scale('+perspective.toFixed(5)+') perspective('+Math.max(380,cam).toFixed(0)+'px) rotateY('+ (theta*180/Math.PI).toFixed(3)+'deg)';
+  col.style.transform='translate3d('+dx.toFixed(2)+'px,0,0) scale('+(perspective*tangentCompress).toFixed(5)+','+perspective.toFixed(5)+') perspective('+Math.max(380,cam).toFixed(0)+'px) rotateY('+ (theta*180/Math.PI).toFixed(3)+'deg)';
   const isCurrent=col.dataset.subject===data[active].subject;
   col.style.opacity=((1-vanish)*(1-(isCurrent?.10:.40)*Math.max(edge,.6))).toFixed(3);
   col.style.setProperty('--gray',Math.max(edge*.92,isCurrent?0:.68).toFixed(3));
@@ -140,7 +141,7 @@ function renderMotion(){
   for(const b of col.children){const l=b.querySelector('.lens');if(angle>.60&&angle<1.20){
    if(!l.firstChild){const im=new Image();im.src=data[+b.dataset.i].src;im.alt='';l.append(im)}l.classList.add('on')
   }else l.classList.remove('on')}
-  col.dataset.angle=(theta*180/Math.PI).toFixed(2);col.dataset.depth=z.toFixed(2);col.dataset.perspective=perspective.toFixed(3);
+  col.dataset.angle=(theta*180/Math.PI).toFixed(2);col.dataset.depth=z.toFixed(2);col.dataset.perspective=perspective.toFixed(3);col.dataset.horizontal=tangentCompress.toFixed(3);
  }
 }
 function cardCenter(b){const col=b.closest('.wall-col');return col.offsetLeft+col.offsetWidth/2}
