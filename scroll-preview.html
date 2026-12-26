@@ -53,13 +53,14 @@ dialog::backdrop{background:var(--paper)}.full-visual{position:absolute;inset:40
 .photo-frame{position:absolute;inset:0;overflow:visible;transform:none;isolation:auto}
 .photo-frame>img{object-fit:contain;filter:grayscale(var(--gray,0));opacity:var(--photo-opacity,1);transition:none}
 .photo-frame.warped>img{opacity:0}
-.bend-canvas{position:absolute;inset:-22px 0;width:100%;height:calc(100% + 44px);pointer-events:none;display:none;opacity:var(--photo-opacity,1)}
+.bend-canvas{position:absolute;inset:-48px 0;width:100%;height:calc(100% + 96px);pointer-events:none;display:none;opacity:var(--photo-opacity,1)}
 .photo-frame.warped .bend-canvas{display:block}
 .lens{display:none!important}
 .title-zone{bottom:max(62px,calc(env(safe-area-inset-bottom) + 59px))}
 .title-zone h1{font-size:clamp(38px,6vw,82px);letter-spacing:-.065em}
 @media(max-width:760px){:root{--column:clamp(78px,25vw,128px);--wall-gap:14px}.track{inset:70px 0 160px}.wall-col{gap:14px;padding:8px 0}.title-zone{bottom:82px}.title-zone h1{font-size:clamp(30px,8vw,53px)}}
 @media(prefers-reduced-motion:reduce){.photo-frame>img{filter:none;opacity:1}.photo-frame.warped>img{opacity:1}.bend-canvas{display:none!important}}
+ .track{--clear-edge:clamp(19px,4vw,52px);--glaze-edge:clamp(62px,11vw,150px);mask-image:linear-gradient(to right,transparent var(--clear-edge),rgba(0,0,0,.30) calc(var(--clear-edge) + 17px),#000 var(--glaze-edge),#000 calc(100% - var(--glaze-edge)),rgba(0,0,0,.30) calc(100% - var(--clear-edge) - 17px),transparent calc(100% - var(--clear-edge)));-webkit-mask-image:linear-gradient(to right,transparent var(--clear-edge),rgba(0,0,0,.30) calc(var(--clear-edge) + 17px),#000 var(--glaze-edge),#000 calc(100% - var(--glaze-edge)),rgba(0,0,0,.30) calc(100% - var(--clear-edge) - 17px),transparent calc(100% - var(--clear-edge)))}
 </style></head>
 <body class="motion-home">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="prism-left" x="-9%" y="-9%" width="118%" height="118%" color-interpolation-filters="sRGB">
@@ -102,28 +103,28 @@ const columns=[];
 for(let i=0;i<data.length;){const subject=data[i].subject,tone=data[i].series,indices=[];while(i<data.length&&data[i].subject===subject&&data[i].series===tone)indices.push(i++);for(let n=0;n<indices.length;n+=4)columns.push(indices.slice(n,n+4))}
 for(let c=0;c<3;c++){const sec=document.createElement('div');sec.className='cycle';for(let col of columns){const v=document.createElement('div');v.className='wall-col';v.dataset.subject=data[col[0]].subject;for(let i of col)v.append(createCard(data[i],i,c));sec.append(v)}track.append(sec)}
 cards=[...track.querySelectorAll('.card')];
-let previousVisible=new Set(),lastScroll=0,lastMotionTime=0,motionVelocity=0;
+let previousVisible=new Set(),lastScroll=0,lastMotionTime=0,motionVelocity=0,motionEnvelope=0,lastMotion=0;
 function stopWarp(b){b.querySelector('.photo-frame').classList.remove('warped')}
 function renderWarp(b,left,width,edge,gray){
  const f=b.querySelector('.photo-frame'),im=f.querySelector('img');if(!im.complete||!im.naturalWidth){stopWarp(b);return}
- const h=b.offsetHeight,margin=22,H=h+2*margin,W=width,fit=Math.min(W/im.naturalWidth,h/im.naturalHeight);
+ const h=b.offsetHeight,margin=48,H=h+2*margin,W=width,fit=Math.min(W/im.naturalWidth,h/im.naturalHeight);
  const iw=im.naturalWidth*fit,ih=im.naturalHeight*fit,ix=(W-iw)/2,iy=margin+(h-ih)/2;
- const power=Math.min(1,Math.abs(motionVelocity)/1.70);
+ const power=motionEnvelope;
  const direction=left+width/2<track.clientWidth/2?'left':'right';
  const edgeX=direction==='left'?left+ix:left+ix+iw;
- const maxDist=Math.min(track.clientWidth*.25,190);
- const closeness=1-Math.min(1,Math.abs(direction==='left'?edgeX:track.clientWidth-edgeX)/maxDist);
+ const maxDist=Math.min(track.clientWidth*.39,330);
+ const fadeMargin=Math.max(19,Math.min(52,track.clientWidth*.04));const closeness=1-Math.min(1,Math.abs(direction==='left'?edgeX-fadeMargin:track.clientWidth-fadeMargin-edgeX)/maxDist);
  const strength=power*closeness;
- if(edge<.015||strength<.025){stopWarp(b);return}
+ if(edge<.005||strength<.008){stopWarp(b);return}
  let cv=f.querySelector('canvas');if(!cv){cv=document.createElement('canvas');cv.className='bend-canvas';cv.setAttribute('aria-hidden','true');f.append(cv)}
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
  const ctx=cv.getContext('2d',{willReadFrequently:true});if(!ctx){stopWarp(b);return}
  ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- const bend=Math.min(19,ih*.19)*strength;
+ const bend=Math.min(46,ih*.43)*strength;
  const stripe=2;
  for(let x=0;x<iw;x+=stripe){
   const u=(x+stripe*.5)/iw,outer=direction==='left'?1-u:u;
-  const weight=outer*outer*outer;const dy=bend*weight;
+  const weight=outer*outer;const dy=bend*weight;
   const sw=Math.min(stripe+1,iw-x),sx=x/iw*im.naturalWidth,srcw=sw/iw*im.naturalWidth;
   ctx.drawImage(im,sx,0,srcw,im.naturalHeight,ix+x,iy+dy,sw,ih);
  }
@@ -149,8 +150,12 @@ function renderMotion(){
  if(reduced)return;
  const vw=track.clientWidth,sl=track.scrollLeft,mid=vw/2,now=performance.now(),dt=Math.max(8,now-lastMotionTime||16),delta=sl-lastScroll;
  const raw=(Math.abs(delta)>cycleWidth*.5||!lastMotionTime)?0:delta/dt;
+ if(lastMotionTime&&Math.abs(delta)>.02&&Math.abs(delta)<cycleWidth*.5)lastMotion=now;
+ const moving=now-lastMotion<145&&lastMotion>0;
+ const desired=moving?1:0;
+ motionEnvelope+=(desired-motionEnvelope)*(moving?.62:.16);
  motionVelocity=motionVelocity*.68+raw*.32;lastScroll=sl;lastMotionTime=now;
- const visible=new Set(),edgeRange=Math.min(vw*.27,205);
+ const visible=new Set(),edgeRange=Math.min(vw*.41,345);
  for(const b of cards){
   const x=b.getBoundingClientRect(),left=x.left,right=x.right,w=b.offsetWidth;if(right<0||left>vw)continue;
   visible.add(b);
@@ -160,12 +165,12 @@ function renderMotion(){
   const isCurrent=data[+b.dataset.i].subject===data[active].subject;
   const gray=Math.max(smooth,isCurrent?0:.60),fade=1-Math.max(smooth*.45,isCurrent?0:.28);
   b.style.setProperty('--gray',gray.toFixed(3));b.style.setProperty('--photo-opacity',fade.toFixed(3));
-  const edge=Math.max(0,Math.min(1,1-Math.min(Math.abs(left),Math.abs(vw-right))/edgeRange));
+  const fadeMargin=Math.max(19,Math.min(52,vw*.04));const edge=Math.max(0,Math.min(1,1-Math.min(Math.abs(left-fadeMargin),Math.abs(vw-fadeMargin-right))/edgeRange));
   renderWarp(b,left,w,edge,gray);
  }
  for(const b of previousVisible)if(!visible.has(b)){stopWarp(b);b.style.removeProperty('--gray');b.style.removeProperty('--photo-opacity')}
  previousVisible=visible;
- if(Math.abs(motionVelocity)>.035)requestUpdate();
+ if(Math.abs(motionVelocity)>.025||motionEnvelope>.015||moving)requestUpdate();
 }
 function cardCenter(b){const r=b.getBoundingClientRect(),t=track.getBoundingClientRect();return track.scrollLeft+r.left-t.left+r.width/2}
 function center(i,behavior='auto'){const candidates=cards.filter(b=>+b.dataset.i===i),middle=track.scrollLeft+track.clientWidth/2;if(!candidates.length)return;const b=candidates.reduce((a,x)=>Math.abs(cardCenter(x)-middle)<Math.abs(cardCenter(a)-middle)?x:a,candidates[0]);const pos=cardCenter(b)-track.clientWidth/2;if(behavior==='smooth'&&!reduced){target=pos;animate()}else{track.scrollLeft=pos;target=track.scrollLeft}}
