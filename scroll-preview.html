@@ -149,16 +149,30 @@ function setupGPU(){
 function switchTo2D(){
  if(drawGPU||!outputCanvas.getContext('2d')){const c=document.createElement('canvas');c.id='cylinderSurface';c.setAttribute('aria-hidden','true');outputCanvas.replaceWith(c);outputCanvas=c}
  drawGPU=null;ctx=outputCanvas.getContext('2d',{alpha:true});if(!ctx)return false;
- grayAtlas=document.createElement('canvas');grayAtlas.width=atlas.width;grayAtlas.height=atlas.height;const g=grayAtlas.getContext('2d');g.drawImage(atlas,0,0);const d=g.getImageData(0,0,atlas.width,atlas.height),a=d.data;for(let i=0;i<a.length;i+=4){let y=a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722;a[i]=a[i+1]=a[i+2]=y}g.putImageData(d,0,0);
+ 
  backend='canvas2d';return true;
 }
+let scratch=document.createElement('canvas'),scratchCtx=scratch.getContext('2d',{alpha:true});
 function paint2D(x,subject){
- if(!ctx)return;ctx.clearRect(0,0,viewW,viewH);const R=viewW*.67,mid=viewW/2,limit=R*1.22;
- for(const q of layout){if(q.x>x+mid+limit||q.x+q.w<x+mid-limit)continue;const [sx,sy,sw,sh]=q.m,S=Math.max(12,Math.ceil(q.w/8));
- for(let j=0;j<S;j++){let a=j/S,b=(j+1)/S,A=project(q.x+q.w*a,q.y,x),B=project(q.x+q.w*b,q.y,x),C=project(q.x+q.w*a,q.y+q.h,x),D=project(q.x+q.w*b,q.y+q.h,x),angle=Math.abs((A[2]+B[2])*.5);if(angle>=1.22)continue;let edge=ease(.48,1.22,angle),fade=(1-ease(.92,1.22,angle))*(q.subject===subject?1:.75),gray=Math.max(edge*.83,q.subject===subject?0:.62),dx=B[0]-A[0];if(dx<=0)continue;
- // Small continuously projected strips with overlap; each strip is vertically sheared and scaled.
- const h=C[1]-A[1],dy=B[1]-A[1];ctx.save();ctx.transform(dx/sw/(b-a),dy/sw/(b-a),0,h/sh,A[0],A[1]);ctx.globalAlpha=fade;ctx.drawImage(atlas,sx+sw*a,sy,sw*(b-a),sh,0,0,sw*(b-a)+.45,sh);if(gray>.02){ctx.globalAlpha=fade*gray;ctx.drawImage(grayAtlas,sx+sw*a,sy,sw*(b-a),sh,0,0,sw*(b-a)+.45,sh)}ctx.restore()
- }}
+ if(!ctx)return;ctx.clearRect(0,0,viewW,viewH);const R=viewW*.67,mid=viewW/2,limit=R*1.22,dpr=Math.min(devicePixelRatio||1,1.65);
+ const swant=Math.ceil(Math.min(280,viewW*.30+20)*dpr),hwant=Math.ceil((viewH*.29+24)*dpr);
+ if(scratch.width!==swant||scratch.height!==hwant){scratch.width=swant;scratch.height=hwant}
+ for(const q of layout){
+  if(q.x>x+mid+limit||q.x+q.w<x+mid-limit)continue;
+  const A0=project(q.x,q.y,x),B0=project(q.x+q.w,q.y,x),C0=project(q.x,q.y+q.h,x),D0=project(q.x+q.w,q.y+q.h,x),angle=Math.abs((A0[2]+B0[2])*.5);
+  if(angle>=1.22)continue;
+  const [sx,sy,sw,sh]=q.m,S=Math.max(9,Math.ceil(q.w/13)),edge=ease(.48,1.22,angle),fade=(1-ease(.92,1.22,angle))*(q.subject===subject?1:.75),gray=Math.max(edge*.83,q.subject===subject?0:.62);
+  if(fade<.008)continue;const ox=Math.min(A0[0],B0[0])-2,oy=Math.min(A0[1],B0[1])-3;
+  const cw=Math.min(scratch.width/dpr,Math.ceil(Math.max(A0[0],B0[0])-ox+3)),ch=Math.min(scratch.height/dpr,Math.ceil(Math.max(C0[1],D0[1])-oy+5));
+  scratchCtx.setTransform(dpr,0,0,dpr,0,0);scratchCtx.clearRect(0,0,scratch.width/dpr,scratch.height/dpr);
+  for(let j=0;j<S;j++){const a=j/S,b=(j+1)/S,A=project(q.x+q.w*a,q.y,x),B=project(q.x+q.w*b,q.y,x),C=project(q.x+q.w*a,q.y+q.h,x);let dx=B[0]-A[0];if(dx<=.001)continue;
+    const seg=sw*(b-a),extra=Math.min(sw*(1-b),1.65*seg/Math.max(.1,dx));
+    scratchCtx.save();scratchCtx.transform(dx/seg,(B[1]-A[1])/seg,0,(C[1]-A[1])/sh,A[0]-ox,A[1]-oy);
+    scratchCtx.drawImage(atlas,sx+sw*a,sy,seg+extra,sh,0,0,seg+extra,sh);scratchCtx.restore();
+  }
+  ctx.save();ctx.globalAlpha=fade;if('filter' in ctx)ctx.filter=gray>.002?'grayscale('+gray.toFixed(3)+')':'none';
+  ctx.drawImage(scratch,0,0,cw*dpr,ch*dpr,ox,oy,cw,ch);ctx.restore();
+ }
 }
 atlas.onload=()=>{if(reduced){cacheLayout();return}try{backend=setupGPU()?'webgl':''}catch(e){console.warn('GPU mesh fallback',e.message)}if(!drawGPU&&!switchTo2D()){for(const im of track.querySelectorAll('img[data-src]'))im.src=im.dataset.src;return}ready=true;track.classList.add('atlas-ready');document.body.dataset.renderer=backend;cacheLayout();requestUpdate()};atlas.onerror=()=>{console.warn('Atlas failed to load, using original image wall');for(const im of track.querySelectorAll('img[data-src]'))im.src=im.dataset.src};atlas.src='scroll-atlas-v9.jpg';
 function renderMotion(){if(!ready||!viewW)return;const sl=track.scrollLeft;if(drawX===null||Math.abs(drawX-sl)>cycleWidth*.45)drawX=sl;else if(Math.abs(drawX-sl)>.08)drawX=lerp(drawX,sl,.64);else drawX=sl;
